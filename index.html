@@ -180,16 +180,22 @@
       .side {
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
+        gap: 1.3rem;
         position: sticky;
         top: 1.5rem;
-        padding-top: 4.5rem;
+        padding-top: .4rem;
       }
     }
 
     @media (min-width: 900px) {
       .deco {
         display: block;
+      }
+    }
+
+    @media (min-width: 1240px) {
+      .stats {
+        display: none !important;
       }
     }
 
@@ -373,20 +379,12 @@
       box-shadow: 7px 7px 0 var(--navy);
     }
 
-    #list .card:nth-child(4n+1) {
-      transform: rotate(-.9deg) translateX(-6px);
+    #list .card:nth-child(odd) {
+      transform: rotate(-.5deg);
     }
 
-    #list .card:nth-child(4n+2) {
-      transform: rotate(.7deg) translateX(8px);
-    }
-
-    #list .card:nth-child(4n+3) {
-      transform: rotate(-.4deg) translateX(2px);
-    }
-
-    #list .card:nth-child(4n) {
-      transform: rotate(1deg) translateX(-10px);
+    #list .card:nth-child(even) {
+      transform: rotate(.5deg);
     }
 
     .card-top {
@@ -661,32 +659,11 @@
       font-size: .9rem;
     }
 
-    .panel.red {
-      background: var(--red);
-      color: #fff;
-    }
 
-    .panel.blue {
-      background: var(--blue);
-      color: #fff;
-    }
 
-    .panel.navy {
-      background: var(--navy);
-      color: #fff;
-    }
 
-    .side .panel:nth-child(1) {
-      transform: rotate(-2deg);
-    }
 
-    .side .panel:nth-child(2) {
-      transform: rotate(1.6deg) translateX(6px);
-    }
 
-    .side .panel:nth-child(3) {
-      transform: rotate(-1.2deg);
-    }
 
     .panel h2 {
       margin: 0 0 .5rem;
@@ -802,6 +779,104 @@
       font-style: normal;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+
+    /* Colonnes : gauche = mes paris (bleu), droite = toutes les cotes (rouge) */
+    .panel {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .panel h2 {
+      margin: 0;
+      padding: .55rem 1rem;
+      color: #fff;
+      border-bottom: 3px solid var(--navy);
+      font-size: 1.2rem;
+    }
+
+    .panel.mine h2 {
+      background: var(--blue);
+    }
+
+    .panel.all h2 {
+      background: var(--red);
+    }
+
+    .panel-body {
+      padding: .7rem 1rem .9rem;
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: .6rem;
+      padding: .4rem 0;
+      border-bottom: 2px dashed #b9bfe6;
+    }
+
+    .kv:last-child {
+      border-bottom: 0;
+    }
+
+    .kv b {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.35rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel .pos {
+      color: var(--blue);
+    }
+
+    .panel .neg {
+      color: var(--red);
+    }
+
+    .rec {
+      padding: .45rem 0;
+      border-bottom: 2px dashed #b9bfe6;
+    }
+
+    .rec:last-child {
+      border-bottom: 0;
+    }
+
+    .rec .big {
+      font-size: 2rem;
+    }
+
+    .rec small {
+      display: block;
+      color: #333870;
+    }
+
+    .enc {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: .6rem;
+    }
+
+    .enc li {
+      border-bottom: 2px dashed #b9bfe6;
+      padding-bottom: .5rem;
+    }
+
+    .enc li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .enc .sub {
+      display: block;
+    }
+
+    .enc small {
+      color: #333870;
     }
 
     /* ---------- Mobile ---------- */
@@ -1011,16 +1086,22 @@
 
     function renderSides(boosts) {
       const total = boosts.length;
+      const joues = boosts.filter(b => b.joue);
+      const res = joues.filter(isResolved);
+      const bilan = res.reduce((a, b) => b.statut === 'gagne' ? a + (Number(b.mise) || 0) * (b.cote_boostee - 1) : a - (Number(b.mise) || 0), 0);
+      const taux = res.length ? Math.round(res.filter(b => b.statut === 'gagne').length / res.length * 100) + '%' : '—';
+      const miseTotale = joues.reduce((a, b) => a + (Number(b.mise) || 0), 0);
+      const enCours = joues.filter(b => b.statut === 'en_attente');
+
       const count = s => boosts.filter(b => b.statut === s).length;
       const n = { gagne: count('gagne'), perdu: count('perdu'), annule: count('annule'), wait: count('en_attente') };
       const seg = (k, v) => v ? `<i class="d-${k}" style="flex:${v}"></i>` : '';
 
       const top = boosts.reduce((m, b) => (!m || b.cote_boostee > m.cote_boostee ? b : m), null);
-      const joues = boosts.filter(b => b.joue);
-      const miseTotale = joues.reduce((a, b) => a + (Number(b.mise) || 0), 0);
-
       const suivis = boosts.filter(b => b.parieurs != null);
       const topSuivi = suivis.reduce((m, b) => (!m || Number(b.parieurs) > Number(m.parieurs) ? b : m), null);
+      const resolus = boosts.filter(isResolved);
+      const theorique = resolus.reduce((a, b) => b.statut === 'gagne' ? a + 5 * (b.cote_boostee - 1) : a - 5, 0);
 
       const parType = {};
       boosts.forEach(b => {
@@ -1031,52 +1112,51 @@
         if (b.statut === 'gagne') e.win++;
       });
       const typesHtml = Object.entries(parType).sort((a, b) => b[1].n - a[1].n).map(([t, e]) =>
-        `<li><span>${esc(t)}</span><em>${e.n} cote${e.n > 1 ? 's' : ''} · ${e.res ? Math.round(e.win / e.res * 100) + '%' : '—'}</em></li>`).join('');
-
-      const resolus = boosts.filter(isResolved);
-      const theorique = resolus.reduce((a, b) => b.statut === 'gagne' ? a + 5 * (b.cote_boostee - 1) : a - 5, 0);
+        `<li><span>${esc(t)}</span><em>${e.n} · ${e.res ? Math.round(e.win / e.res * 100) + '%' : '—'}</em></li>`).join('');
 
       document.getElementById('left').innerHTML = !total ? '' : `
-        <section class="panel">
-          <h2>Répartition</h2>
-          <div class="bar" role="img" aria-label="${n.gagne} gagnées, ${n.perdu} perdues, ${n.annule} annulées, ${n.wait} en attente">
-            ${seg('gagne', n.gagne)}${seg('perdu', n.perdu)}${seg('annule', n.annule)}${seg('wait', n.wait)}
+        <section class="panel mine">
+          <h2>Mes paris</h2>
+          <div class="panel-body">
+            <div class="kv"><span>Joués</span><b>${joues.length} / ${total}</b></div>
+            <div class="kv"><span>Réussite</span><b>${taux}</b></div>
+            <div class="kv"><span>Misé au total</span><b>${eur(miseTotale)}</b></div>
+            <div class="kv"><span>Bilan réel</span><b class="${bilan >= 0 ? 'pos' : 'neg'}">${signed(bilan)}</b></div>
           </div>
-          <ul class="legend">
-            <li><span class="dot d-gagne"></span>Gagnées <b>${n.gagne}</b></li>
-            <li><span class="dot d-perdu"></span>Perdues <b>${n.perdu}</b></li>
-            <li><span class="dot d-annule"></span>Annulées <b>${n.annule}</b></li>
-            <li><span class="dot d-wait"></span>En attente <b>${n.wait}</b></li>
-          </ul>
         </section>
-        <section class="panel red">
-          <h2>La plus grosse cote</h2>
-          <div class="big">${top.cote_boostee.toFixed(2)}</div>
-          <p class="sub">${esc(top.match)}</p>
-          <p>${esc(top.pari)}</p>
-        </section>
-        <section class="panel blue">
-          <h2>Misé au total</h2>
-          <div class="big">${eur(miseTotale)}</div>
-          <p>${joues.length ? `sur ${joues.length} pari${joues.length > 1 ? 's' : ''} joué${joues.length > 1 ? 's' : ''}` : 'Aucun pari joué pour l’instant'}</p>
+        <section class="panel mine">
+          <h2>En cours</h2>
+          <div class="panel-body">
+            ${enCours.length ? `<ul class="enc">${enCours.map(b => `<li><span class="sub">${esc(b.match)}</span><small>${esc(b.pari)}</small><br><small>${b.mise} € à ${b.cote_boostee.toFixed(2)}</small></li>`).join('')}</ul>` : '<span>Aucun pari joué en attente.</span>'}
+          </div>
         </section>`;
 
       document.getElementById('right').innerHTML = !total ? '' : `
-        ${topSuivi ? `
-        <section class="panel blue">
-          <h2>La cote la plus suivie</h2>
-          <div class="big">${Number(topSuivi.parieurs).toLocaleString('fr-FR')}</div>
-          <p class="sub">parieurs · ${esc(topSuivi.match)}</p>
-          <p>${esc(topSuivi.pari)}</p>
-        </section>` : ''}
-        <section class="panel">
-          <h2>Par type de cote</h2>
-          <ul class="types">${typesHtml}</ul>
+        <section class="panel all">
+          <h2>Toutes les cotes</h2>
+          <div class="panel-body">
+            <div class="bar" role="img" aria-label="${n.gagne} gagnées, ${n.perdu} perdues, ${n.annule} annulées, ${n.wait} en attente">
+              ${seg('gagne', n.gagne)}${seg('perdu', n.perdu)}${seg('annule', n.annule)}${seg('wait', n.wait)}
+            </div>
+            <ul class="legend">
+              <li><span class="dot d-gagne"></span>Gagnées <b>${n.gagne}</b></li>
+              <li><span class="dot d-perdu"></span>Perdues <b>${n.perdu}</b></li>
+              <li><span class="dot d-annule"></span>Annulées <b>${n.annule}</b></li>
+              <li><span class="dot d-wait"></span>En attente <b>${n.wait}</b></li>
+            </ul>
+          </div>
         </section>
-        <section class="panel navy">
-          <h2>Si tout était joué à 5 €</h2>
-          <div class="big ${theorique >= 0 ? 'pos' : 'neg'}">${signed(theorique)}</div>
-          <p>sur ${resolus.length} cote${resolus.length > 1 ? 's' : ''} gagnée${resolus.length > 1 ? 's' : ''} ou perdue${resolus.length > 1 ? 's' : ''}</p>
+        <section class="panel all">
+          <h2>Par type</h2>
+          <div class="panel-body"><ul class="types">${typesHtml}</ul></div>
+        </section>
+        <section class="panel all">
+          <h2>Records</h2>
+          <div class="panel-body">
+            <div class="rec"><div class="big">${top.cote_boostee.toFixed(2)}</div><small>Plus grosse cote : ${esc(top.match)}</small></div>
+            ${topSuivi ? `<div class="rec"><div class="big">${Number(topSuivi.parieurs).toLocaleString('fr-FR')}</div><small>Plus suivie, en parieurs : ${esc(topSuivi.match)}</small></div>` : ''}
+            <div class="rec"><div class="big ${theorique >= 0 ? 'pos' : 'neg'}">${signed(theorique)}</div><small>Bilan si tout était joué à 5 € (${resolus.length} cotes)</small></div>
+          </div>
         </section>`;
     }
 
