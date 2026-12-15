@@ -12,20 +12,19 @@
     rel="stylesheet">
   <style>
     :root {
-      /* Palette : pelouse, craie, carton jaune, carton rouge */
-      --pitch: #0d2b22;
-      --turf: #14382c;
-      --turf-2: #1b4637;
-      --line: rgba(238, 243, 234, 0.14);
-      --line-strong: rgba(238, 243, 234, 0.28);
-      --chalk: #eef3ea;
-      --muted: #9db3a6;
-      --yellow: #f4c430;
-      --win: #6ee7a0;
-      --lose: #ff8b7b;
-      --void: #aab7b0;
-      --ticket: #f3f1e8;
-      --ink: #10241c;
+      /* Palette : rouge vif, jaune boost, billet blanc, encre sombre */
+      --red: #e0002a;
+      --red-deep: #5a0013;
+      --panel: rgba(30, 0, 12, 0.55);
+      --line: rgba(255, 255, 255, 0.2);
+      --line-strong: rgba(255, 255, 255, 0.5);
+      --chalk: #ffffff;
+      --muted: rgba(255, 255, 255, 0.82);
+      --yellow: #ffd028;
+      --win: #7dffb3;
+      --lose: #ffb9ad;
+      --ticket: #fffdf7;
+      --ink: #1d0a10;
 
       --font-display: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif;
       --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -41,10 +40,21 @@
       font-size: 16px;
       line-height: 1.5;
       color: var(--chalk);
-      background-color: var(--pitch);
-      /* Tonte de pelouse : bandes verticales très discrètes */
-      background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0, rgba(255, 255, 255, 0.025) 72px, transparent 72px, transparent 144px);
+      background-color: var(--red-deep);
       min-height: 100vh;
+    }
+
+    /* Fond fixe : projecteurs rouge et or + rayures en diagonale */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.045) 0, rgba(255, 255, 255, 0.045) 2px, transparent 2px, transparent 44px),
+        radial-gradient(700px 420px at 92% -8%, rgba(255, 190, 0, 0.55), transparent 65%),
+        radial-gradient(900px 600px at 0% 0%, rgba(255, 70, 95, 0.75), transparent 62%),
+        linear-gradient(180deg, #e0002a 0%, #b30022 42%, #5a0013 100%);
     }
 
     .wrap {
@@ -75,6 +85,7 @@
       line-height: 0.98;
       letter-spacing: -0.03em;
       margin: 0;
+      text-shadow: 0 3px 0 rgba(90, 0, 19, 0.45);
     }
 
     .header-actions {
@@ -103,31 +114,34 @@
     }
 
     button:hover {
-      background: rgba(238, 243, 234, 0.08);
+      background: rgba(255, 255, 255, 0.16);
       border-color: var(--chalk);
     }
 
     .btn-export {
       font-weight: 700;
-      background: var(--chalk);
+      background: var(--yellow);
       color: var(--ink);
-      border-color: var(--chalk);
+      border-color: var(--yellow);
     }
 
     .btn-export:hover {
-      background: #fff;
-      border-color: #fff;
+      background: #ffdc57;
+      border-color: #ffdc57;
     }
 
     /* ---------- Tableau d'affichage ---------- */
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      background: var(--turf);
+      background: var(--panel);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--line);
       border-radius: 18px;
       margin-bottom: 1.5rem;
       overflow: hidden;
+      box-shadow: 0 14px 30px -16px rgba(40, 0, 10, 0.8);
     }
 
     .stat-box {
@@ -187,7 +201,7 @@
 
     .filters button.active {
       background: var(--chalk);
-      color: var(--ink);
+      color: #b30022;
       border-color: var(--chalk);
       font-weight: 700;
     }
@@ -197,12 +211,11 @@
       position: relative;
       display: grid;
       grid-template-columns: 1fr auto;
-      background: var(--ticket);
       color: var(--ink);
       border-radius: 16px;
       margin-bottom: 1rem;
       overflow: hidden;
-      box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 16px 30px -14px rgba(50, 0, 12, 0.85);
     }
 
     /* Liseré d'état à gauche */
@@ -234,9 +247,16 @@
       display: contents;
     }
 
+    /* Les encoches de la perforation sont découpées dans le billet (masque),
+       donc elles laissent voir le fond quel qu'il soit */
     .card-main {
       padding: 1.1rem 1.1rem 0.9rem 1.5rem;
       min-width: 0;
+      background: var(--ticket);
+      -webkit-mask: radial-gradient(circle 10px at 100% 0, #0000 98%, #000), radial-gradient(circle 10px at 100% 100%, #0000 98%, #000);
+      -webkit-mask-composite: source-in;
+      mask: radial-gradient(circle 10px at 100% 0, #0000 98%, #000), radial-gradient(circle 10px at 100% 100%, #0000 98%, #000);
+      mask-composite: intersect;
     }
 
     .badges {
@@ -259,8 +279,8 @@
     }
 
     .badge-std {
-      background: #dfe3da;
-      color: #3b4a42;
+      background: #f0e4e6;
+      color: #5a2a33;
     }
 
     .badge-special {
@@ -274,9 +294,9 @@
     }
 
     .badge-parieurs {
-      background: #e6ebe3;
-      color: #2c4237;
-      border: 1px solid #cbd3c8;
+      background: #fbeff0;
+      color: #6b2230;
+      border: 1px solid #efd3d6;
       font-weight: 600;
     }
 
@@ -289,7 +309,7 @@
     }
 
     .pari {
-      color: #3f5148;
+      color: #4a3036;
       margin-top: 0.25rem;
     }
 
@@ -300,7 +320,7 @@
       gap: 0.35rem 0.75rem;
       margin-top: 0.7rem;
       font-size: 0.85rem;
-      color: #5b6c63;
+      color: #6a5359;
     }
 
     .status {
@@ -308,8 +328,8 @@
       font-size: 0.8rem;
       padding: 0.2rem 0.6rem;
       border-radius: 999px;
-      background: #e3e6dd;
-      color: #4a5a52;
+      background: #ece6e7;
+      color: #5a464b;
     }
 
     .status-gagne {
@@ -329,7 +349,6 @@
 
     /* Talon avec la cote, séparé par une perforation */
     .odds {
-      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -337,31 +356,17 @@
       gap: 0.15rem;
       min-width: 126px;
       padding: 1rem 1.25rem;
-      border-left: 2px dashed #c4c9bd;
-    }
-
-    .odds::before,
-    .odds::after {
-      content: '';
-      position: absolute;
-      left: -11px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--pitch);
-    }
-
-    .odds::before {
-      top: -10px;
-    }
-
-    .odds::after {
-      bottom: -10px;
+      background: var(--ticket);
+      border-left: 2px dashed #d9c9cc;
+      -webkit-mask: radial-gradient(circle 10px at 0 0, #0000 98%, #000), radial-gradient(circle 10px at 0 100%, #0000 98%, #000);
+      -webkit-mask-composite: source-in;
+      mask: radial-gradient(circle 10px at 0 0, #0000 98%, #000), radial-gradient(circle 10px at 0 100%, #0000 98%, #000);
+      mask-composite: intersect;
     }
 
     .old-odd {
       text-decoration: line-through;
-      color: #7c8a82;
+      color: #8a7378;
       font-size: 0.95rem;
       font-variant-numeric: tabular-nums;
     }
@@ -390,18 +395,22 @@
       flex-wrap: wrap;
       gap: 0.75rem 1rem;
       padding: 0.8rem 1.1rem 0.9rem 1.5rem;
-      background: #e7e5da;
-      border-top: 1px solid #d3d1c4;
+      background: #f4ebec;
+      border-top: 1px solid #e4d3d6;
+    }
+
+    .controls :focus-visible {
+      outline-color: var(--ink);
     }
 
     .controls button {
       color: var(--ink);
-      border-color: #b7bbaf;
+      border-color: #c9b4b8;
       min-height: 40px;
     }
 
     .controls button:hover {
-      background: #f6f5ee;
+      background: #fff;
       border-color: var(--ink);
     }
 
@@ -411,7 +420,7 @@
       gap: 0.6rem;
       flex-wrap: wrap;
       font-size: 0.88rem;
-      color: #3f5148;
+      color: #4a3036;
     }
 
     .mise-box label {
@@ -427,7 +436,7 @@
       font-weight: 700;
       color: var(--ink);
       background: #fff;
-      border: 1px solid #b7bbaf;
+      border: 1px solid #c9b4b8;
       border-radius: 10px;
       padding: 0 0.6rem;
       font-variant-numeric: tabular-nums;
@@ -441,16 +450,16 @@
     }
 
     .btn-play.on:hover {
-      background: #1c3a2e;
+      background: #3a1a22;
     }
 
     /* Statut : commande segmentée */
     .action-btns {
       display: inline-flex;
-      border: 1px solid #b7bbaf;
+      border: 1px solid #c9b4b8;
       border-radius: 999px;
       overflow: hidden;
-      background: #f6f5ee;
+      background: #fff;
     }
 
     .action-btns button {
@@ -461,16 +470,15 @@
     }
 
     .action-btns button+button {
-      border-left: 1px solid #d3d1c4;
+      border-left: 1px solid #e4d3d6;
     }
 
     .action-btns button:hover {
-      background: #ecebe0;
+      background: #f7eeef;
     }
 
     .action-btns button:focus-visible {
       outline-offset: -3px;
-      outline-color: var(--ink);
     }
 
     .btn-win.on {
@@ -492,7 +500,7 @@
     }
 
     .btn-wait.on {
-      background: #c9ccc2;
+      background: #d9d3d4;
       color: var(--ink);
       font-weight: 700;
     }
@@ -503,7 +511,7 @@
 
     .empty {
       text-align: center;
-      color: var(--muted);
+      color: var(--chalk);
       padding: 3rem 1rem;
       border: 1px dashed var(--line-strong);
       border-radius: 16px;
@@ -529,6 +537,10 @@
 
       .card-main {
         padding: 1rem 1rem 0.85rem 1.35rem;
+        -webkit-mask: radial-gradient(circle 10px at 0 100%, #0000 98%, #000), radial-gradient(circle 10px at 100% 100%, #0000 98%, #000);
+        -webkit-mask-composite: source-in;
+        mask: radial-gradient(circle 10px at 0 100%, #0000 98%, #000), radial-gradient(circle 10px at 100% 100%, #0000 98%, #000);
+        mask-composite: intersect;
       }
 
       .odds {
@@ -539,22 +551,11 @@
         min-width: 0;
         padding: 0.7rem 1rem 0.7rem 1.35rem;
         border-left: 0;
-        border-top: 2px dashed #c4c9bd;
-      }
-
-      .odds::before,
-      .odds::after {
-        top: -11px;
-        bottom: auto;
-      }
-
-      .odds::before {
-        left: -10px;
-      }
-
-      .odds::after {
-        left: auto;
-        right: -10px;
+        border-top: 2px dashed #d9c9cc;
+        -webkit-mask: radial-gradient(circle 10px at 0 0, #0000 98%, #000), radial-gradient(circle 10px at 100% 0, #0000 98%, #000);
+        -webkit-mask-composite: source-in;
+        mask: radial-gradient(circle 10px at 0 0, #0000 98%, #000), radial-gradient(circle 10px at 100% 0, #0000 98%, #000);
+        mask-composite: intersect;
       }
 
       .odds .old-odd {
