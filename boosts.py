@@ -7,14 +7,13 @@ import re
 import sys
 import unicodedata
 import urllib.request
-from datetime import date, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 FICHIER = Path(__file__).with_name("boosts.json")
 DEBUG_DIR = Path(__file__).with_name("debug_winamax")
 WINAMAX_BOOSTS_URL = "https://www.winamax.fr/paris-sportifs/sports/100000"
 
-# Webhook par défaut (remplaçable par la variable d'environnement DISCORD_WEBHOOK)
 DEFAULT_DISCORD_WEBHOOK = "https://discord.com/api/webhooks/1582396342834299042/3DdA59-EldDDdrPwpUsVAkTMf3wLirDL5HTLiGs3wfr6DF9-R185w6eaYscYi9fj2gQ4"
 
 EXCLUSIONS_AUTRES_SPORTS = (
@@ -24,6 +23,19 @@ EXCLUSIONS_AUTRES_SPORTS = (
     "asvel", "paris basketball", "olympiakos", "virtus", "cavaliers",
     "spurs", "nuggets", "trail blazers", "arago de sète", "stade poitevin",
 )
+
+
+def get_paris_tz() -> timezone:
+    now_utc = datetime.now(timezone.utc)
+    annee = now_utc.year
+    debut_ete = datetime(annee, 3, 31, 1, tzinfo=timezone.utc)
+    debut_ete -= timedelta(days=(debut_ete.weekday() + 1) % 7)
+    fin_ete = datetime(annee, 10, 31, 1, tzinfo=timezone.utc)
+    fin_ete -= timedelta(days=(fin_ete.weekday() + 1) % 7)
+    return timezone(timedelta(hours=2 if debut_ete <= now_utc < fin_ete else 1))
+
+
+PARIS_TZ = get_paris_tz()
 
 
 def charger() -> list[dict]:
@@ -50,31 +62,75 @@ def est_football(match: str, pari: str) -> bool:
     return not any(mot in texte for mot in EXCLUSIONS_AUTRES_SPORTS)
 
 
+def parser_horaire_match(horaire_str: str) -> tuple[str, str, int | None]:
+    maintenant = datetime.now(PARIS_TZ)
+    h_clean = horaire_str.strip()
+
+    m_demain = re.match(r"^Demain\s+(\d{1,2}):(\d{2})$", h_clean, re.I)
+    if m_demain:
+        hh, mm = int(m_demain.group(1)), int(m_demain.group(2))
+        dt = (maintenant + timedelta(days=1)).replace(hour=hh, minute=mm, second=0, microsecond=0)
+        return dt.date().isoformat(), f"Demain à {hh:02d}h{mm:02d}", int(dt.timestamp())
+
+    m_hhmm = re.match(r"^(\d{1,2}):(\d{2})$", h_clean)
+    if m_hhmm:
+        val1, val2 = int(m_hhmm.group(1)), int(m_hhmm.group(2))
+        if val1 >= 24:
+            dt = maintenant + timedelta(minutes=val1, seconds=val2)
+            return dt.date().isoformat(), dt.strftime("%Hh%M"), int(dt.timestamp())
+        dt = maintenant.replace(hour=val1, minute=val2, second=0, microsecond=0)
+        if dt < maintenant - timedelta(minutes=15):
+            dt += timedelta(days=1)
+        return dt.date().isoformat(), f"{val1:02d}h{val2:02d}", int(dt.timestamp())
+
+    return maintenant.date().isoformat(), h_clean, None
+
+
 def envoyer_notification_discord(item: dict) -> None:
-    """Envoie un embed Discord pour les Super / Grosses Cotes."""
+    """Envoie un embed Discord uniquement pour les Super / Grosses Cotes."""
     discord_url = os.environ.get("DISCORD_WEBHOOK", "").strip() or DEFAULT_DISCORD_WEBHOOK
     if not discord_url:
         return
 
-    est_speciale = item["type"] in ("Super Cote Boostée", "Grosse Cote Boostée")
-    couleur = 0xF59E0B if est_speciale else 0xEF4444
+    cote_b = item["cote_boostee"]
+    cote_a = item.get("cote_avant")
+    if cote_a and cote_a > 0:
+        gain_pct = round(((cote_b - cote_a) / cote_a) * 100)
+        bloc_cote = f"~~{cote_a:.2f}~~  ➔  **`{cote_b:.2f}`** *(+{gain_pct}%)*"
+    else:
+        bloc_cote = f"**`{cote_b:.2f}`**"
 
-    fields = [
-        {"name": "Cote boostée", "value": f"**{item['cote_boostee']:.2f}**", "inline": True},
-    ]
-    if item.get("cote_avant"):
-        fields.insert(0, {"name": "Cote avant", "value": f"~~{item['cote_avant']:.2f}~~", "inline": True})
-    fields.append({"name": "Date du match", "value": item["date"], "inline": True})
+    ts = item.get("timestamp")
+    if ts:
+        bloc_heure = f"<t:{ts}:t> ({item.get('heure', '')})"
+        bloc_restant = f"⏳ **<t:{ts}:R>**"
+    else:
+        bloc_heure = item.get("heure") or item["date"]
+        bloc_restant = "⏳ Avant coup d'envoi"
 
     payload = {
         "username": "Winamax Boosts",
+        "content": f"@everyone 🚨 **{item['type'].upper()}** • `{item['match']}`",
+        "allowed_mentions": {"parse": ["everyone"]},
         "embeds": [
             {
-                "title": f"🔥 {item['type']} — {item['match']}",
-                "description": f"**{item['pari']}**",
+                "author": {
+                    "name": f"⚽ WINAMAX • {item['type'].upper()}",
+                    "url": WINAMAX_BOOSTS_URL,
+                },
+                "title": f"🏟️  {item['match']}",
                 "url": WINAMAX_BOOSTS_URL,
-                "color": couleur,
-                "fields": fields,
+                "description": f"> 🎯 **{item['pari']}**\n\u200b",
+                "color": 0xF59E0B,
+                "fields": [
+                    {"name": "📈 Cote Boostée", "value": bloc_cote, "inline": True},
+                    {"name": "🕒 Coup d'envoi", "value": bloc_heure, "inline": True},
+                    {"name": "⏱️ Temps restant", "value": bloc_restant, "inline": True},
+                ],
+                "footer": {
+                    "text": f"Match du {item['date']} • Clique sur le titre pour ouvrir Winamax",
+                },
+                "timestamp": datetime.now(PARIS_TZ).isoformat(),
             }
         ],
     }
@@ -96,7 +152,7 @@ def envoyer_notification_discord(item: dict) -> None:
 
 
 def inserer_boost(boosts: list[dict], item: dict) -> tuple[bool, str]:
-    jour = item.get("date") or date.today().isoformat()
+    jour = item.get("date") or datetime.now(PARIS_TZ).date().isoformat()
     boost_id = f"{jour}-{slugifier(item['match'])}-{slugifier(item['pari'])}"[:100]
     if any(b["id"] == boost_id for b in boosts):
         return False, boost_id
@@ -104,6 +160,7 @@ def inserer_boost(boosts: list[dict], item: dict) -> tuple[bool, str]:
         {
             "id": boost_id,
             "date": jour,
+            "heure": item.get("heure"),
             "type": item.get("type", "Cote Boostée"),
             "match": item["match"],
             "pari": item["pari"],
@@ -116,14 +173,43 @@ def inserer_boost(boosts: list[dict], item: dict) -> tuple[bool, str]:
     return True, boost_id
 
 
-def parser_cartes_dom(texte_page: str) -> list[dict]:
-    lignes = [l.strip() for l in texte_page.splitlines() if l.strip()]
+def extraire_cartes_js(page) -> list[dict]:
+    """Inspecte chaque carte dans le DOM (texte + alt/aria-label/classes des badges)."""
+    cartes_brutes = page.evaluate("""() => {
+        const results = [];
+        // On repère les boutons de cotes (format 3,50) et on remonte à la carte parente
+        const allNodes = Array.from(document.querySelectorAll('div, section, article'));
+        const seen = new Set();
 
-    occurrences = [i for i, l in enumerate(lignes) if "boost" in l.lower()]
-    if len(occurrences) >= 2:
-        lignes = lignes[occurrences[1] + 1 :]
-    elif occurrences:
-        lignes = lignes[occurrences[0] + 1 :]
+        for (const el of allNodes) {
+            const text = (el.innerText || '').trim();
+            const lines = text.split('\\n').map(s => s.trim()).filter(Boolean);
+            // Une carte de boost contient exactement 5 à 7 lignes et 2 cotes au format X,XX
+            if (lines.length < 5 || lines.length > 8) continue;
+            const odds = lines.filter(l => /^\\d+[.,]\\d{2}$/.test(l));
+            if (odds.length !== 2) continue;
+            // Éviter les conteneurs trop larges
+            if (el.querySelectorAll('button').length > 4) continue;
+
+            const key = lines.join('|');
+            if (seen.has(key)) continue;
+            seen.add(key);
+
+            // Inspecter les images/SVG/classes dans la carte ET son parent direct pour le badge Super/Grosse
+            const scope = el.parentElement || el;
+            const metaParts = [
+                scope.className || '',
+                ...Array.from(scope.querySelectorAll('img, svg, [aria-label], [alt], [title]')).map(
+                    n => [n.getAttribute('alt'), n.getAttribute('aria-label'), n.getAttribute('title'), n.className].filter(Boolean).join(' ')
+                )
+            ];
+            results.push({
+                lines,
+                meta: metaParts.join(' ').toLowerCase()
+            });
+        }
+        return results;
+    }""")
 
     regex_horaire = re.compile(
         r"^(\d{1,2}:\d{2}|Demain\s+\d{1,2}:\d{2}|[A-Za-zÀ-ÿ]+\.?\s+\d{1,2}:\d{2})$",
@@ -132,47 +218,48 @@ def parser_cartes_dom(texte_page: str) -> list[dict]:
     regex_cote = re.compile(r"^\d+[.,]\d{2}$")
 
     extraits = []
-    i = 0
-    while i < len(lignes):
-        ligne = lignes[i]
-        if "Ton panier est vide" in ligne or "N°1 du Poker" in ligne:
-            break
+    for c in cartes_brutes:
+        lignes = c["lines"]
+        meta = c["meta"]
 
-        if regex_horaire.match(ligne) and i + 4 < len(lignes):
-            horaire = ligne
-            match_ou_comp = lignes[i + 1]
-            pari = lignes[i + 2]
-            c1 = lignes[i + 3]
-            c2 = lignes[i + 4]
+        cotes = [float(x.replace(",", ".")) for x in lignes if regex_cote.match(x)]
+        horaires = [x for x in lignes if regex_horaire.match(x)]
+        textes = [
+            x for x in lignes
+            if not regex_cote.match(x)
+            and not regex_horaire.match(x)
+            and "cote boost" not in x.lower()
+        ]
 
-            if regex_cote.match(c1) and regex_cote.match(c2):
-                contexte_avant = " ".join(lignes[max(0, i - 2) : i]).upper()
-                if "SUPER" in contexte_avant:
-                    type_boost = "Super Cote Boostée"
-                elif "GROSSE" in contexte_avant:
-                    type_boost = "Grosse Cote Boostée"
-                else:
-                    type_boost = "Cote Boostée"
+        if len(cotes) < 2 or not horaires or len(textes) < 2:
+            continue
 
-                jour = (
-                    (date.today() + timedelta(days=1)).isoformat()
-                    if horaire.lower().startswith("demain")
-                    else date.today().isoformat()
-                )
-                if est_football(match_ou_comp, pari):
-                    extraits.append(
-                        {
-                            "date": jour,
-                            "type": type_boost,
-                            "match": match_ou_comp,
-                            "pari": pari,
-                            "cote_avant": float(c1.replace(",", ".")),
-                            "cote_boostee": float(c2.replace(",", ".")),
-                        }
-                    )
-                i += 5
-                continue
-        i += 1
+        match_ou_comp = textes[0]
+        pari = " — ".join(textes[1:])
+        if not est_football(match_ou_comp, pari):
+            continue
+
+        tout_texte = f"{' '.join(lignes).lower()} {meta}"
+        if "super" in tout_texte:
+            type_boost = "Super Cote Boostée"
+        elif "grosse" in tout_texte:
+            type_boost = "Grosse Cote Boostée"
+        else:
+            type_boost = "Cote Boostée"
+
+        jour, heure_fmt, ts = parser_horaire_match(horaires[0])
+        extraits.append(
+            {
+                "date": jour,
+                "heure": heure_fmt,
+                "timestamp": ts,
+                "type": type_boost,
+                "match": match_ou_comp,
+                "pari": pari,
+                "cote_avant": cotes[0],
+                "cote_boostee": cotes[1],
+            }
+        )
 
     return extraits
 
@@ -204,15 +291,16 @@ def cmd_sync(args: argparse.Namespace) -> None:
                 except Exception:
                     pass
 
-        texte_page = page.inner_text("body")
+        trouves = extraire_cartes_js(page)
 
         if args.debug:
-            (DEBUG_DIR / "dom_text.txt").write_text(texte_page, encoding="utf-8")
+            (DEBUG_DIR / "cartes_debug.json").write_text(
+                json.dumps(trouves, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
             page.screenshot(path=str(DEBUG_DIR / "page.png"), full_page=True)
 
         browser.close()
 
-    trouves = parser_cartes_dom(texte_page)
     if not trouves:
         print("0 cote boostée Football détectée.")
         return
@@ -224,8 +312,12 @@ def cmd_sync(args: argparse.Namespace) -> None:
         if ok:
             ajoutes += 1
             avant = f" (avant {item['cote_avant']})" if item["cote_avant"] else ""
-            print(f"+ [{item['type']}] {item['date']} | {item['match']} — {item['pari']} @ {item['cote_boostee']}{avant}")
+            print(
+                f"+ [{item['type']}] {item['date']} {item['heure']} | "
+                f"{item['match']} — {item['pari']} @ {item['cote_boostee']}{avant}"
+            )
 
+            # Notification STRICTEMENT réservée aux Super Cotes et Grosses Cotes
             est_speciale = item["type"] in ("Super Cote Boostée", "Grosse Cote Boostée")
             if est_speciale or args.test_notif:
                 envoyer_notification_discord(item)
