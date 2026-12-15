@@ -108,6 +108,18 @@ def envoyer_notification_discord(item: dict) -> None:
         bloc_heure = item.get("heure") or item["date"]
         bloc_restant = "⏳ Avant coup d'envoi"
 
+    fields = [
+        {"name": "📈 Cote Boostée", "value": bloc_cote, "inline": True},
+        {"name": "🕒 Coup d'envoi", "value": bloc_heure, "inline": True},
+        {"name": "⏱️ Temps restant", "value": bloc_restant, "inline": True},
+    ]
+    if item.get("parieurs") is not None:
+        fields.append({
+            "name": "👥 Parieurs",
+            "value": f"**{item['parieurs']:,}**".replace(",", " "),
+            "inline": True,
+        })
+
     payload = {
         "username": "Winamax Boosts",
         "content": f"@everyone 🚨 **{item['type'].upper()}** • `{item['match']}`",
@@ -122,11 +134,7 @@ def envoyer_notification_discord(item: dict) -> None:
                 "url": WINAMAX_BOOSTS_URL,
                 "description": f"> 🎯 **{item['pari']}**\n\u200b",
                 "color": 0xF59E0B,
-                "fields": [
-                    {"name": "📈 Cote Boostée", "value": bloc_cote, "inline": True},
-                    {"name": "🕒 Coup d'envoi", "value": bloc_heure, "inline": True},
-                    {"name": "⏱️ Temps restant", "value": bloc_restant, "inline": True},
-                ],
+                "fields": fields,
                 "footer": {
                     "text": f"Match du {item['date']} • Clique sur le titre pour ouvrir Winamax",
                 },
@@ -151,11 +159,18 @@ def envoyer_notification_discord(item: dict) -> None:
         print(f"  -> Erreur envoi Discord : {e}")
 
 
-def inserer_boost(boosts: list[dict], item: dict) -> tuple[bool, str]:
+def inserer_ou_maj_boost(boosts: list[dict], item: dict) -> tuple[bool, bool, str]:
+    """Retourne (est_nouveau, est_modifie, boost_id)."""
     jour = item.get("date") or datetime.now(PARIS_TZ).date().isoformat()
     boost_id = f"{jour}-{slugifier(item['match'])}-{slugifier(item['pari'])}"[:100]
-    if any(b["id"] == boost_id for b in boosts):
-        return False, boost_id
+
+    for b in boosts:
+        if b["id"] == boost_id:
+            if item.get("parieurs") is not None and b.get("parieurs") != item["parieurs"]:
+                b["parieurs"] = item["parieurs"]
+                return False, True, boost_id
+            return False, False, boost_id
+
     boosts.append(
         {
             "id": boost_id,
@@ -166,36 +181,62 @@ def inserer_boost(boosts: list[dict], item: dict) -> tuple[bool, str]:
             "pari": item["pari"],
             "cote_avant": item.get("cote_avant"),
             "cote_boostee": round(float(item["cote_boostee"]), 2),
+            "parieurs": item.get("parieurs"),
             "statut": "en_attente",
             "resultat": None,
         }
     )
-    return True, boost_id
+    return True, True, boost_id
+
+
+def parser_nb_parieurs(lignes: list[str], meta: str) -> int | None:
+    """Extrait le nombre de parieurs (ex: '452', '1 245', '2.3k', '1 245 parieurs')."""
+    regex_parieurs = re.compile(
+        r"^(?:👥\s*)?(\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?\s*k?)(?:\s*parieurs?)?$",
+        re.IGNORECASE,
+    )
+    for l in lignes:
+        clean = l.strip()
+        if re.match(r"^\d+[.,]\d{2}$", clean) or ":" in clean:
+            continue
+        m = regex_parieurs.match(clean)
+        if m:
+            val = m.group(1).lower().replace("\u00a0", "").replace("\u202f", "").replace(" ", "").replace(",", ".")
+            try:
+                if val.endswith("k"):
+                    return int(float(val[:-1]) * 1000)
+                return int(float(val))
+            except ValueError:
+                continue
+
+    m_meta = re.search(r"(\d[\d\s\u00a0]*)\s*parieurs?", meta, re.IGNORECASE)
+    if m_meta:
+        try:
+            return int(re.sub(r"\s+", "", m_meta.group(1)))
+        except ValueError:
+            pass
+    return None
 
 
 def extraire_cartes_js(page) -> list[dict]:
-    """Inspecte chaque carte dans le DOM (texte + alt/aria-label/classes des badges)."""
+    """Inspecte chaque carte dans le DOM (texte + badges + nombre de parieurs)."""
     cartes_brutes = page.evaluate("""() => {
         const results = [];
-        // On repère les boutons de cotes (format 3,50) et on remonte à la carte parente
         const allNodes = Array.from(document.querySelectorAll('div, section, article'));
         const seen = new Set();
 
         for (const el of allNodes) {
             const text = (el.innerText || '').trim();
             const lines = text.split('\\n').map(s => s.trim()).filter(Boolean);
-            // Une carte de boost contient exactement 5 à 7 lignes et 2 cotes au format X,XX
-            if (lines.length < 5 || lines.length > 8) continue;
+            if (lines.length < 5 || lines.length > 10) continue;
             const odds = lines.filter(l => /^\\d+[.,]\\d{2}$/.test(l));
             if (odds.length !== 2) continue;
-            // Éviter les conteneurs trop larges
             if (el.querySelectorAll('button').length > 4) continue;
 
             const key = lines.join('|');
             if (seen.has(key)) continue;
             seen.add(key);
 
-            // Inspecter les images/SVG/classes dans la carte ET son parent direct pour le badge Super/Grosse
             const scope = el.parentElement || el;
             const metaParts = [
                 scope.className || '',
@@ -216,6 +257,7 @@ def extraire_cartes_js(page) -> list[dict]:
         re.IGNORECASE,
     )
     regex_cote = re.compile(r"^\d+[.,]\d{2}$")
+    regex_compteur = re.compile(r"^\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?\s*k?(?:\s*parieurs?)?$", re.I)
 
     extraits = []
     for c in cartes_brutes:
@@ -224,10 +266,13 @@ def extraire_cartes_js(page) -> list[dict]:
 
         cotes = [float(x.replace(",", ".")) for x in lignes if regex_cote.match(x)]
         horaires = [x for x in lignes if regex_horaire.match(x)]
+        parieurs = parser_nb_parieurs(lignes, meta)
+
         textes = [
             x for x in lignes
             if not regex_cote.match(x)
             and not regex_horaire.match(x)
+            and not regex_compteur.match(x)
             and "cote boost" not in x.lower()
         ]
 
@@ -258,6 +303,7 @@ def extraire_cartes_js(page) -> list[dict]:
                 "pari": pari,
                 "cote_avant": cotes[0],
                 "cote_boostee": cotes[1],
+                "parieurs": parieurs,
             }
         )
 
@@ -307,22 +353,25 @@ def cmd_sync(args: argparse.Namespace) -> None:
 
     boosts = charger()
     ajoutes = 0
+    modifies = False
     for item in trouves:
-        ok, _ = inserer_boost(boosts, item)
-        if ok:
+        est_nouveau, est_modifie, _ = inserer_ou_maj_boost(boosts, item)
+        if est_modifie:
+            modifies = True
+        if est_nouveau:
             ajoutes += 1
             avant = f" (avant {item['cote_avant']})" if item["cote_avant"] else ""
+            nb_p = f" | 👥 {item['parieurs']} parieurs" if item.get("parieurs") is not None else ""
             print(
                 f"+ [{item['type']}] {item['date']} {item['heure']} | "
-                f"{item['match']} — {item['pari']} @ {item['cote_boostee']}{avant}"
+                f"{item['match']} — {item['pari']} @ {item['cote_boostee']}{avant}{nb_p}"
             )
 
-            # Notification STRICTEMENT réservée aux Super Cotes et Grosses Cotes
             est_speciale = item["type"] in ("Super Cote Boostée", "Grosse Cote Boostée")
             if est_speciale or args.test_notif:
                 envoyer_notification_discord(item)
 
-    if ajoutes:
+    if modifies:
         sauvegarder(boosts)
     print(f"\nSynchronisation terminée : {ajoutes} nouveau(x) boost(s) enregistré(s).")
 
