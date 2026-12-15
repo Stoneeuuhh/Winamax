@@ -5,41 +5,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Historique Cotes Boostées Winamax</title>
   <style>
-    :root { --bg: #0f1117; --card: #1a1d27; --text: #f1f5f9; --muted: #94a3b8; --accent: #ef4444; --gold: #f59e0b; --green: #22c55e; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; }
-    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+    :root { --bg: #0f1117; --card: #1a1d27; --card-played: #1e2436; --text: #f1f5f9; --muted: #94a3b8; --accent: #ef4444; --gold: #f59e0b; --green: #22c55e; --blue: #3b82f6; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); max-width: 940px; margin: 0 auto; padding: 1.5rem 1rem; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }
     h1 { font-size: 1.4rem; margin: 0; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+    .header-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
     .stat-box { background: var(--card); padding: 1rem; border-radius: 10px; border: 1px solid #2a2f3d; }
-    .stat-val { font-size: 1.4rem; font-weight: 700; margin-top: 0.25rem; }
+    .stat-val { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; }
     .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-    button { background: var(--card); color: var(--text); border: 1px solid #2a2f3d; padding: 0.45rem 0.9rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+    button { background: var(--card); color: var(--text); border: 1px solid #2a2f3d; padding: 0.45rem 0.85rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: 0.15s; }
+    button:hover { border-color: #475569; }
     button.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
-    .card { background: var(--card); border: 1px solid #2a2f3d; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .btn-export { background: #1e293b; border-color: #334155; font-weight: 600; }
+    .card { background: var(--card); border: 1px solid #2a2f3d; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
     .card.special { border-left: 4px solid var(--gold); }
-    .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 5px; text-transform: uppercase; margin-bottom: 0.35rem; }
+    .card.played { background: var(--card-played); border-color: #3b4b75; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    .badges { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.35rem; }
+    .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 5px; text-transform: uppercase; }
     .badge-std { background: #334155; color: #e2e8f0; }
     .badge-special { background: var(--gold); color: #000; }
+    .badge-played { background: var(--blue); color: #fff; }
     .match { font-weight: 700; font-size: 1rem; }
     .pari { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
     .meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
-    .odds { text-align: right; min-width: 95px; }
+    .odds { text-align: right; min-width: 90px; }
     .old-odd { text-decoration: line-through; color: var(--muted); font-size: 0.85rem; }
     .new-odd { background: #f8fafc; color: #0f1117; font-weight: 800; font-size: 1.15rem; padding: 0.3rem 0.65rem; border-radius: 6px; display: inline-block; margin-top: 0.2rem; }
+    .controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.65rem; border-top: 1px solid #2a2f3d; }
+    .mise-box { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--muted); }
+    .mise-box input { width: 62px; background: #0f1117; color: var(--text); border: 1px solid #334155; border-radius: 6px; padding: 0.3rem 0.45rem; font-size: 0.85rem; }
+    .action-btns { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .btn-play.on { background: var(--blue); border-color: var(--blue); font-weight: 700; }
+    .btn-win.on { background: var(--green); border-color: var(--green); color: #000; font-weight: 700; }
+    .btn-lose.on { background: var(--accent); border-color: var(--accent); font-weight: 700; }
+    .btn-void.on { background: #64748b; border-color: #64748b; font-weight: 700; }
     .status-gagne { color: var(--green); font-weight: 700; }
     .status-perdu { color: var(--accent); font-weight: 700; }
+    .status-annule { color: #94a3b8; font-weight: 700; }
   </style>
 </head>
 <body>
   <header>
     <h1>⚽ Cotes Boostées Winamax</h1>
-    <span id="count" style="color: var(--muted); font-size: 0.9rem;">Chargement...</span>
+    <div class="header-actions">
+      <span id="count" style="color: var(--muted); font-size: 0.85rem;">Chargement...</span>
+      <button class="btn-export" onclick="exporterJSON()" title="Télécharger boosts.json à jour">💾 Exporter JSON</button>
+    </div>
   </header>
 
   <div class="stats" id="stats"></div>
 
   <div class="filters">
     <button class="active" data-filter="all">Toutes</button>
+    <button data-filter="joues">🎲 Mes paris joués</button>
     <button data-filter="special">🔥 Super & Grosses Cotes</button>
     <button data-filter="en_attente">⏳ En attente</button>
     <button data-filter="gagne">✅ Gagnées</button>
@@ -49,53 +69,155 @@
   <div id="list"></div>
 
   <script>
-    let allBoosts = [];
+    const STORAGE_KEY = 'winamax_boosts_overrides_v1';
+    let baseBoosts = [];
     let currentFilter = 'all';
+
+    function getOverrides() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveOverride(id, patch) {
+      const all = getOverrides();
+      all[id] = { ...(all[id] || {}), ...patch };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+      renderAll();
+    }
+
+    function getMergedBoosts() {
+      const overrides = getOverrides();
+      return baseBoosts.map(b => ({
+        joue: false,
+        mise: 5,
+        ...b,
+        ...(overrides[b.id] || {})
+      }));
+    }
 
     async function init() {
       const res = await fetch('boosts.json?t=' + Date.now());
-      allBoosts = (await res.json()).reverse();
-      renderStats();
-      renderList();
+      baseBoosts = (await res.json()).reverse();
+      renderAll();
     }
 
-    function renderStats() {
-      const resolus = allBoosts.filter(b => b.statut === 'gagne' || b.statut === 'perdu');
-      const gagnes = allBoosts.filter(b => b.statut === 'gagne');
-      const net = gagnes.reduce((acc, b) => acc + (b.cote_boostee - 1), 0) - (resolus.length - gagnes.length);
-      const taux = resolus.length ? Math.round((gagnes.length / resolus.length) * 100) + '%' : '—';
+    function renderAll() {
+      const boosts = getMergedBoosts();
+      renderStats(boosts);
+      renderList(boosts);
+    }
+
+    function renderStats(boosts) {
+      const joues = boosts.filter(b => b.joue);
+      const jouesResolus = joues.filter(b => b.statut === 'gagne' || b.statut === 'perdu');
+      const jouesGagnes = joues.filter(b => b.statut === 'gagne');
+
+      const bilanReel = jouesResolus.reduce((acc, b) => {
+        const mise = Number(b.mise) || 0;
+        return b.statut === 'gagne' ? acc + mise * (b.cote_boostee - 1) : acc - mise;
+      }, 0);
+
+      const tauxReel = jouesResolus.length
+        ? Math.round((jouesGagnes.length / jouesResolus.length) * 100) + '%'
+        : '—';
 
       document.getElementById('stats').innerHTML = `
-        <div class="stat-box"><div style="color:var(--muted);font-size:0.8rem">Total archivé</div><div class="stat-val">${allBoosts.length}</div></div>
-        <div class="stat-box"><div style="color:var(--muted);font-size:0.8rem">Réussite</div><div class="stat-val">${taux}</div></div>
-        <div class="stat-box"><div style="color:var(--muted);font-size:0.8rem">Bilan (1€/pari)</div><div class="stat-val" style="color:${net >= 0 ? 'var(--green)' : 'var(--accent)'}">${net >= 0 ? '+' : ''}${net.toFixed(2)} €</div></div>
+        <div class="stat-box">
+          <div style="color:var(--muted);font-size:0.8rem">Paris joués</div>
+          <div class="stat-val">${joues.length} <span style="font-size:0.85rem;color:var(--muted)">/ ${boosts.length}</span></div>
+        </div>
+        <div class="stat-box">
+          <div style="color:var(--muted);font-size:0.8rem">Réussite (joués)</div>
+          <div class="stat-val">${tauxReel}</div>
+        </div>
+        <div class="stat-box">
+          <div style="color:var(--muted);font-size:0.8rem">Bilan réel (joués)</div>
+          <div class="stat-val" style="color:${bilanReel >= 0 ? 'var(--green)' : 'var(--accent)'}">
+            ${bilanReel >= 0 ? '+' : ''}${bilanReel.toFixed(2)} €
+          </div>
+        </div>
       `;
     }
 
-    function renderList() {
-      const filtered = allBoosts.filter(b => {
+    function renderList(boosts) {
+      const filtered = boosts.filter(b => {
+        if (currentFilter === 'joues') return b.joue;
         if (currentFilter === 'special') return b.type && (b.type.includes('Super') || b.type.includes('Grosse'));
         if (currentFilter !== 'all') return b.statut === currentFilter;
         return true;
       });
-      document.getElementById('count').textContent = `${filtered.length} cote(s) affichée(s)`;
+
+      document.getElementById('count').textContent = `${filtered.length} cote(s)`;
       document.getElementById('list').innerHTML = filtered.map(b => {
         const isSpec = b.type && (b.type.includes('Super') || b.type.includes('Grosse'));
+        const gainPotentiel = ((Number(b.mise) || 0) * b.cote_boostee).toFixed(2);
+
         return `
-          <div class="card ${isSpec ? 'special' : ''}">
-            <div>
-              <span class="badge ${isSpec ? 'badge-special' : 'badge-std'}">${b.type || 'Cote Boostée'}</span>
-              <div class="match">${b.match}</div>
-              <div class="pari">${b.pari}</div>
-              <div class="meta">${b.date} ${b.heure ? '• ' + b.heure : ''} • <span class="status-${b.statut}">${b.statut.replace('_', ' ')}</span> ${b.resultat ? '— ' + b.resultat : ''}</div>
+          <div class="card ${isSpec ? 'special' : ''} ${b.joue ? 'played' : ''}">
+            <div class="card-top">
+              <div>
+                <div class="badges">
+                  <span class="badge ${isSpec ? 'badge-special' : 'badge-std'}">${b.type || 'Cote Boostée'}</span>
+                  ${b.joue ? `<span class="badge badge-played">🎲 Joué (${b.mise} €)</span>` : ''}
+                </div>
+                <div class="match">${b.match}</div>
+                <div class="pari">${b.pari}</div>
+                <div class="meta">
+                  ${b.date} ${b.heure ? '• ' + b.heure : ''} •
+                  <span class="status-${b.statut}">${b.statut.replace('_', ' ')}</span>
+                  ${b.joue ? ` • Gain potentiel : <strong>${gainPotentiel} €</strong>` : ''}
+                </div>
+              </div>
+              <div class="odds">
+                ${b.cote_avant ? `<div class="old-odd">${b.cote_avant.toFixed(2)}</div>` : ''}
+                <div class="new-odd">${b.cote_boostee.toFixed(2)}</div>
+              </div>
             </div>
-            <div class="odds">
-              ${b.cote_avant ? `<div class="old-odd">${b.cote_avant.toFixed(2)}</div>` : ''}
-              <div class="new-odd">${b.cote_boostee.toFixed(2)}</div>
+
+            <div class="controls">
+              <div class="mise-box">
+                <button class="btn-play ${b.joue ? 'on' : ''}" onclick="toggleJoue('${b.id}', ${!b.joue})">
+                  ${b.joue ? '🎲 Joué' : '➕ Marquer joué'}
+                </button>
+                <label>Mise (€) :</label>
+                <input type="number" step="0.5" min="0" value="${b.mise}" onchange="changerMise('${b.id}', this.value)">
+              </div>
+
+              <div class="action-btns">
+                <button class="btn-win ${b.statut === 'gagne' ? 'on' : ''}" onclick="setStatut('${b.id}', 'gagne')">✅ Gagné</button>
+                <button class="btn-lose ${b.statut === 'perdu' ? 'on' : ''}" onclick="setStatut('${b.id}', 'perdu')">❌ Perdu</button>
+                <button class="btn-void ${b.statut === 'annule' ? 'on' : ''}" onclick="setStatut('${b.id}', 'annule')">↩️ Annulé</button>
+                <button onclick="setStatut('${b.id}', 'en_attente')" title="Remettre en attente">⏳</button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function toggleJoue(id, nouvelEtat) {
+      saveOverride(id, { joue: nouvelEtat });
+    }
+
+    function changerMise(id, valeur) {
+      const mise = Math.max(0, parseFloat(valeur) || 0);
+      saveOverride(id, { joue: true, mise });
+    }
+
+    function setStatut(id, statut) {
+      saveOverride(id, { statut });
+    }
+
+    function exporterJSON() {
+      const merged = getMergedBoosts().reverse();
+      const blob = new Blob([JSON.stringify(merged, null, 2) + '\n'], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'boosts.json';
+      a.click();
     }
 
     document.querySelectorAll('.filters button').forEach(btn => {
@@ -103,7 +225,7 @@
         document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentFilter = btn.dataset.filter;
-        renderList();
+        renderList(getMergedBoosts());
       });
     });
 
