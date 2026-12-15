@@ -120,5 +120,18 @@
     "parieurs": 21,
     "statut": "en_attente",
     "resultat": null
+  },
+  {
+    "id": "2026-12-16-coupe-du-roi-plus-de-2-5-buts-dans-chacun-des-3-matchs-a-19h00-hors-prol-et-tab",
+    "date": "2026-12-16",
+    "heure": "Demain à 19h00",
+    "type": "Cote Boostée",
+    "match": "Coupe du Roi",
+    "pari": "Plus de 2,5 buts dans chacun des 3 matchs à 19h00 (hors prol. et TAB)",
+    "cote_avant": 3.37,
+    "cote_boostee": 4.0,
+    "parieurs": null,
+    "statut": "en_attente",
+    "resultat": null
   }
 ]
