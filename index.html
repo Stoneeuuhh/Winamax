@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historique Cotes Boostées Winamax</title>
+  <style>
+    :root { --bg: #0f1117; --card: #1a1d27; --text: #f1f5f9; --muted: #94a3b8; --accent: #ef4444; --gold: #f59e0b; --green: #22c55e; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+    h1 { font-size: 1.4rem; margin: 0; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+    .stat-box { background: var(--card); padding: 1rem; border-radius: 10px; border: 1px solid #2a2f3d; }
+    .stat-val { font-size: 1.4rem; font-weight: 700; margin-top: 0.25rem; }
+    .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    button { background: var(--card); color: var(--text); border: 1px solid #2a2f3d; padding: 0.45rem 0.9rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+    button.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .card { background: var(--card); border: 1px solid #2a2f3d; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .card.special { border-left: 4px solid var(--gold); }
+    .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 5px; text-transform: uppercase; margin-bottom: 0.35rem; }
+    .badge-std { background: #334155; color: #e2e8f0; }
+    .badge-special { background: var(--gold); color: #000; }
+    .match { font-weight: 700; font-size: 1rem; }
+    .pari { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+    .meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+    .odds { text-align: right; min-width: 95px; }
+    .old-odd { text-decoration: line-through; color: var(--muted); font-size: 0.85rem; }
+    .new-odd { background: #f8fafc; color: #0f1117; font-weight: 800; font-size: 1.15rem; padding: 0.3rem 0.65rem; border-radius: 6px; display: inline-block; margin-top: 0.2rem; }
+    .status-gagne { color: var(--green); font-weight: 700; }
+    .status-perdu { color: var(--accent); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚽ Cotes Boostées Winamax</h1>
+    <span id="count" style="color: var(--muted); font-size: 0.9rem;">Chargement...</span>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="filters">
+    <button class="active" data-filter="all">Toutes</button>
+    <button data-filter="special">🔥 Super & Grosses Cotes</button>
+    <button data-filter="en_attente">⏳ En attente</button>
+    <button data-filter="gagne">✅ Gagnées</button>
+    <button data-filter="perdu">❌ Perdues</button>
+  </div>
+
+  <div id="list"></div>
+
+  <script>
+    let allBoosts = [];
+    let currentFilter = 'all';
+
+    async function init() {
+      const res = await fetch('boosts.json?t=' + Date.now());
+      allBoosts = (await res.json()).reverse();
+      renderStats();
+      renderList();
+    }
+
+    function renderStats() {
+      const resolus = allBoosts.filter(b => b.statut === 'gagne' || b.statut === 'perdu');
+      const gagnes = allBoosts.filter(b => b.statut === 'gagne');
+      const net = gagnes.reduce((acc, b) => acc + (b.cote_boostee - 1), 0) - (resolus.length - gagnes.length);
+      const taux = resolus.length ? Math.round((gagnes.length / resolus.length) * 100) + '%' : '—';
+
+      document.getElementById('stats').innerHTML = `
+        <div class="stat-box"><div style="color:var(--muted);font-size:0.8rem">Total archivé</div><div class="stat-val">${allBoosts.length}</div></div>
+        <div class="stat-box"><div style="color:var(--muted);font-size:0.8rem">Réussite</div><div class="stat-val">${taux}</div></div>
+        <div class="stat-box"><div style="color:var(--muted);font-size:0.8rem">Bilan (1€/pari)</div><div class="stat-val" style="color:${net >= 0 ? 'var(--green)' : 'var(--accent)'}">${net >= 0 ? '+' : ''}${net.toFixed(2)} €</div></div>
+      `;
+    }
+
+    function renderList() {
+      const filtered = allBoosts.filter(b => {
+        if (currentFilter === 'special') return b.type && (b.type.includes('Super') || b.type.includes('Grosse'));
+        if (currentFilter !== 'all') return b.statut === currentFilter;
+        return true;
+      });
+      document.getElementById('count').textContent = `${filtered.length} cote(s) affichée(s)`;
+      document.getElementById('list').innerHTML = filtered.map(b => {
+        const isSpec = b.type && (b.type.includes('Super') || b.type.includes('Grosse'));
+        return `
+          <div class="card ${isSpec ? 'special' : ''}">
+            <div>
+              <span class="badge ${isSpec ? 'badge-special' : 'badge-std'}">${b.type || 'Cote Boostée'}</span>
+              <div class="match">${b.match}</div>
+              <div class="pari">${b.pari}</div>
+              <div class="meta">${b.date} ${b.heure ? '• ' + b.heure : ''} • <span class="status-${b.statut}">${b.statut.replace('_', ' ')}</span> ${b.resultat ? '— ' + b.resultat : ''}</div>
+            </div>
+            <div class="odds">
+              ${b.cote_avant ? `<div class="old-odd">${b.cote_avant.toFixed(2)}</div>` : ''}
+              <div class="new-odd">${b.cote_boostee.toFixed(2)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.filters button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderList();
+      });
+    });
+
+    init();
+  </script>
+</body>
+</html>
