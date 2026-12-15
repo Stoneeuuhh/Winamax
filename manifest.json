@@ -1,0 +1,16 @@
+{
+  "name": "Cotes Boostées Winamax",
+  "short_name": "Boosts Wina",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1236e6",
+  "theme_color": "#0a0f3c",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
