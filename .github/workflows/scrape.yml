@@ -2,7 +2,12 @@ name: Scrape Cotes Boostées Winamax
 
 on:
   schedule:
-    - cron: '*/30 13-21 * * *'
+    - cron: '17,47 13-21 * * *'
+  push:
+    branches:
+      - master
+    paths:
+      - '.github/workflows/scrape.yml'
   workflow_dispatch:
 
 permissions:
