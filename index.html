@@ -1,72 +1,603 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Historique Cotes Boostées Winamax</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap"
+    rel="stylesheet">
   <style>
-    :root { --bg: #0f1117; --card: #1a1d27; --card-played: #1e2436; --text: #f1f5f9; --muted: #94a3b8; --accent: #ef4444; --gold: #f59e0b; --green: #22c55e; --blue: #3b82f6; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); max-width: 940px; margin: 0 auto; padding: 1.5rem 1rem; }
-    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }
-    h1 { font-size: 1.4rem; margin: 0; }
-    .header-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
-    .stat-box { background: var(--card); padding: 1rem; border-radius: 10px; border: 1px solid #2a2f3d; }
-    .stat-val { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; }
-    .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-    button { background: var(--card); color: var(--text); border: 1px solid #2a2f3d; padding: 0.45rem 0.85rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: 0.15s; }
-    button:hover { border-color: #475569; }
-    button.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
-    .btn-export { background: #1e293b; border-color: #334155; font-weight: 600; }
-    .card { background: var(--card); border: 1px solid #2a2f3d; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
-    .card.special { border-left: 4px solid var(--gold); }
-    .card.played { background: var(--card-played); border-color: #3b4b75; }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
-    .badges { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.35rem; }
-    .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 5px; text-transform: uppercase; }
-    .badge-std { background: #334155; color: #e2e8f0; }
-    .badge-special { background: var(--gold); color: #000; }
-    .badge-played { background: var(--blue); color: #fff; }
-    .match { font-weight: 700; font-size: 1rem; }
-    .pari { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
-    .meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
-    .odds { text-align: right; min-width: 90px; }
-    .old-odd { text-decoration: line-through; color: var(--muted); font-size: 0.85rem; }
-    .new-odd { background: #f8fafc; color: #0f1117; font-weight: 800; font-size: 1.15rem; padding: 0.3rem 0.65rem; border-radius: 6px; display: inline-block; margin-top: 0.2rem; }
-    .controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.65rem; border-top: 1px solid #2a2f3d; }
-    .mise-box { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--muted); }
-    .mise-box input { width: 62px; background: #0f1117; color: var(--text); border: 1px solid #334155; border-radius: 6px; padding: 0.3rem 0.45rem; font-size: 0.85rem; }
-    .action-btns { display: flex; gap: 0.35rem; flex-wrap: wrap; }
-    .btn-play.on { background: var(--blue); border-color: var(--blue); font-weight: 700; }
-    .btn-win.on { background: var(--green); border-color: var(--green); color: #000; font-weight: 700; }
-    .btn-lose.on { background: var(--accent); border-color: var(--accent); font-weight: 700; }
-    .btn-void.on { background: #64748b; border-color: #64748b; font-weight: 700; }
-    .status-gagne { color: var(--green); font-weight: 700; }
-    .status-perdu { color: var(--accent); font-weight: 700; }
-    .status-annule { color: #94a3b8; font-weight: 700; }
+    :root {
+      /* Palette : pelouse, craie, carton jaune, carton rouge */
+      --pitch: #0d2b22;
+      --turf: #14382c;
+      --turf-2: #1b4637;
+      --line: rgba(238, 243, 234, 0.14);
+      --line-strong: rgba(238, 243, 234, 0.28);
+      --chalk: #eef3ea;
+      --muted: #9db3a6;
+      --yellow: #f4c430;
+      --win: #6ee7a0;
+      --lose: #ff8b7b;
+      --void: #aab7b0;
+      --ticket: #f3f1e8;
+      --ink: #10241c;
+
+      --font-display: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif;
+      --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--chalk);
+      background-color: var(--pitch);
+      /* Tonte de pelouse : bandes verticales très discrètes */
+      background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0, rgba(255, 255, 255, 0.025) 72px, transparent 72px, transparent 144px);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2rem 1rem 4rem;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--yellow);
+      outline-offset: 2px;
+    }
+
+    /* ---------- En-tête ---------- */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2rem, 6vw, 3.1rem);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    #count {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--chalk);
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 0 1rem;
+      min-height: 42px;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    button:hover {
+      background: rgba(238, 243, 234, 0.08);
+      border-color: var(--chalk);
+    }
+
+    .btn-export {
+      font-weight: 700;
+      background: var(--chalk);
+      color: var(--ink);
+      border-color: var(--chalk);
+    }
+
+    .btn-export:hover {
+      background: #fff;
+      border-color: #fff;
+    }
+
+    /* ---------- Tableau d'affichage ---------- */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--turf);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .stat-box {
+      padding: 1.1rem 1.25rem 1.2rem;
+    }
+
+    .stat-box+.stat-box {
+      border-left: 1px solid var(--line);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .stat-val {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-top: 0.3rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-val small {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: var(--muted);
+      letter-spacing: 0;
+    }
+
+    .pos {
+      color: var(--win);
+    }
+
+    .neg {
+      color: var(--lose);
+    }
+
+    /* ---------- Filtres ---------- */
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding: 0 0 0.75rem;
+      margin-bottom: 0.75rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) transparent;
+    }
+
+    .filters button {
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .filters button.active {
+      background: var(--chalk);
+      color: var(--ink);
+      border-color: var(--chalk);
+      font-weight: 700;
+    }
+
+    /* ---------- Billet ---------- */
+    .card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      background: var(--ticket);
+      color: var(--ink);
+      border-radius: 16px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+      box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Liseré d'état à gauche */
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 6px;
+      background: #b9c2bb;
+    }
+
+    .card.st-gagne::before {
+      background: #16a35a;
+    }
+
+    .card.st-perdu::before {
+      background: #e5483b;
+    }
+
+    .card.st-annule::before {
+      background: #8a968f;
+    }
+
+    .card.st-en_attente::before {
+      background: #c9ccc2;
+    }
+
+    .card-top {
+      display: contents;
+    }
+
+    .card-main {
+      padding: 1.1rem 1.1rem 0.9rem 1.5rem;
+      min-width: 0;
+    }
+
+    .badges {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0.35rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .badge-std {
+      background: #dfe3da;
+      color: #3b4a42;
+    }
+
+    .badge-special {
+      background: var(--yellow);
+      color: #3a2c00;
+    }
+
+    .badge-played {
+      background: var(--ink);
+      color: var(--chalk);
+    }
+
+    .match {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25rem;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .pari {
+      color: #3f5148;
+      margin-top: 0.25rem;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 0.75rem;
+      margin-top: 0.7rem;
+      font-size: 0.85rem;
+      color: #5b6c63;
+    }
+
+    .status {
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: #e3e6dd;
+      color: #4a5a52;
+    }
+
+    .status-gagne {
+      background: #c9f3da;
+      color: #0b6a38;
+    }
+
+    .status-perdu {
+      background: #ffd9d3;
+      color: #a3281c;
+    }
+
+    .status-annule {
+      background: #dde1dc;
+      color: #56635c;
+    }
+
+    /* Talon avec la cote, séparé par une perforation */
+    .odds {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      min-width: 126px;
+      padding: 1rem 1.25rem;
+      border-left: 2px dashed #c4c9bd;
+    }
+
+    .odds::before,
+    .odds::after {
+      content: '';
+      position: absolute;
+      left: -11px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--pitch);
+    }
+
+    .odds::before {
+      top: -10px;
+    }
+
+    .odds::after {
+      bottom: -10px;
+    }
+
+    .old-odd {
+      text-decoration: line-through;
+      color: #7c8a82;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .new-odd {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 2.3rem;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card.special .new-odd {
+      background: var(--yellow);
+      padding: 0.2rem 0.55rem 0.25rem;
+      border-radius: 8px;
+    }
+
+    /* ---------- Actions ---------- */
+    .controls {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      padding: 0.8rem 1.1rem 0.9rem 1.5rem;
+      background: #e7e5da;
+      border-top: 1px solid #d3d1c4;
+    }
+
+    .controls button {
+      color: var(--ink);
+      border-color: #b7bbaf;
+      min-height: 40px;
+    }
+
+    .controls button:hover {
+      background: #f6f5ee;
+      border-color: var(--ink);
+    }
+
+    .mise-box {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: #3f5148;
+    }
+
+    .mise-box label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .mise-box input {
+      width: 76px;
+      min-height: 40px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #b7bbaf;
+      border-radius: 10px;
+      padding: 0 0.6rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-play.on {
+      background: var(--ink);
+      color: var(--chalk);
+      border-color: var(--ink);
+      font-weight: 700;
+    }
+
+    .btn-play.on:hover {
+      background: #1c3a2e;
+    }
+
+    /* Statut : commande segmentée */
+    .action-btns {
+      display: inline-flex;
+      border: 1px solid #b7bbaf;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #f6f5ee;
+    }
+
+    .action-btns button {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      padding: 0 0.85rem;
+    }
+
+    .action-btns button+button {
+      border-left: 1px solid #d3d1c4;
+    }
+
+    .action-btns button:hover {
+      background: #ecebe0;
+    }
+
+    .action-btns button:focus-visible {
+      outline-offset: -3px;
+      outline-color: var(--ink);
+    }
+
+    .btn-win.on {
+      background: #16a35a;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .btn-lose.on {
+      background: #e5483b;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .btn-void.on {
+      background: #6f7d75;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .btn-wait.on {
+      background: #c9ccc2;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .action-btns button.on:hover {
+      filter: brightness(1.06);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 3rem 1rem;
+      border: 1px dashed var(--line-strong);
+      border-radius: 16px;
+    }
+
+    /* ---------- Mobile ---------- */
+    @media (max-width: 600px) {
+      .wrap {
+        padding: 1.25rem 0.75rem 3rem;
+      }
+
+      .stat-box {
+        padding: 0.9rem 0.8rem 1rem;
+      }
+
+      .stat-label {
+        font-size: 0.78rem;
+      }
+
+      .card {
+        grid-template-columns: 1fr;
+      }
+
+      .card-main {
+        padding: 1rem 1rem 0.85rem 1.35rem;
+      }
+
+      .odds {
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: baseline;
+        gap: 0.75rem;
+        min-width: 0;
+        padding: 0.7rem 1rem 0.7rem 1.35rem;
+        border-left: 0;
+        border-top: 2px dashed #c4c9bd;
+      }
+
+      .odds::before,
+      .odds::after {
+        top: -11px;
+        bottom: auto;
+      }
+
+      .odds::before {
+        left: -10px;
+      }
+
+      .odds::after {
+        left: auto;
+        right: -10px;
+      }
+
+      .odds .old-odd {
+        order: 2;
+      }
+
+      .controls {
+        padding: 0.8rem 1rem 0.9rem 1.35rem;
+      }
+
+      .action-btns {
+        width: 100%;
+      }
+
+      .action-btns button {
+        flex: 1 1 0;
+        padding: 0 0.4rem;
+        font-size: 0.82rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <header>
-    <h1>⚽ Cotes Boostées Winamax</h1>
-    <div class="header-actions">
-      <span id="count" style="color: var(--muted); font-size: 0.85rem;">Chargement...</span>
-      <button class="btn-export" onclick="exporterJSON()" title="Télécharger boosts.json à jour">💾 Exporter JSON</button>
+  <div class="wrap">
+    <header>
+      <h1>Cotes boostées<br>Winamax</h1>
+      <div class="header-actions">
+        <span id="count">Chargement...</span>
+        <button class="btn-export" onclick="exporterJSON()" title="Télécharger boosts.json à jour">Exporter le
+          JSON</button>
+      </div>
+    </header>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="filters">
+      <button class="active" data-filter="all">Toutes</button>
+      <button data-filter="joues">Mes paris joués</button>
+      <button data-filter="special">Super & Grosses Cotes</button>
+      <button data-filter="en_attente">En attente</button>
+      <button data-filter="gagne">Gagnées</button>
+      <button data-filter="perdu">Perdues</button>
     </div>
-  </header>
 
-  <div class="stats" id="stats"></div>
-
-  <div class="filters">
-    <button class="active" data-filter="all">Toutes</button>
-    <button data-filter="joues">🎲 Mes paris joués</button>
-    <button data-filter="special">🔥 Super & Grosses Cotes</button>
-    <button data-filter="en_attente">⏳ En attente</button>
-    <button data-filter="gagne">✅ Gagnées</button>
-    <button data-filter="perdu">❌ Perdues</button>
+    <div id="list"></div>
   </div>
-
-  <div id="list"></div>
 
   <script>
     const STORAGE_KEY = 'winamax_boosts_overrides_v1';
@@ -126,16 +657,16 @@
 
       document.getElementById('stats').innerHTML = `
         <div class="stat-box">
-          <div style="color:var(--muted);font-size:0.8rem">Paris joués</div>
-          <div class="stat-val">${joues.length} <span style="font-size:0.85rem;color:var(--muted)">/ ${boosts.length}</span></div>
+          <div class="stat-label">Paris joués</div>
+          <div class="stat-val">${joues.length} <small>/ ${boosts.length}</small></div>
         </div>
         <div class="stat-box">
-          <div style="color:var(--muted);font-size:0.8rem">Réussite (joués)</div>
+          <div class="stat-label">Réussite (joués)</div>
           <div class="stat-val">${tauxReel}</div>
         </div>
         <div class="stat-box">
-          <div style="color:var(--muted);font-size:0.8rem">Bilan réel (joués)</div>
-          <div class="stat-val" style="color:${bilanReel >= 0 ? 'var(--green)' : 'var(--accent)'}">
+          <div class="stat-label">Bilan réel (joués)</div>
+          <div class="stat-val ${bilanReel >= 0 ? 'pos' : 'neg'}">
             ${bilanReel >= 0 ? '+' : ''}${bilanReel.toFixed(2)} €
           </div>
         </div>
@@ -151,24 +682,30 @@
       });
 
       document.getElementById('count').textContent = `${filtered.length} cote(s)`;
+
+      if (!filtered.length) {
+        document.getElementById('list').innerHTML = '<div class="empty">Aucune cote ne correspond à ce filtre.</div>';
+        return;
+      }
+
       document.getElementById('list').innerHTML = filtered.map(b => {
         const isSpec = b.type && (b.type.includes('Super') || b.type.includes('Grosse'));
         const gainPotentiel = ((Number(b.mise) || 0) * b.cote_boostee).toFixed(2);
 
         return `
-          <div class="card ${isSpec ? 'special' : ''} ${b.joue ? 'played' : ''}">
+          <div class="card ${isSpec ? 'special' : ''} ${b.joue ? 'played' : ''} st-${b.statut}">
             <div class="card-top">
-              <div>
+              <div class="card-main">
                 <div class="badges">
                   <span class="badge ${isSpec ? 'badge-special' : 'badge-std'}">${b.type || 'Cote Boostée'}</span>
-                  ${b.joue ? `<span class="badge badge-played">🎲 Joué (${b.mise} €)</span>` : ''}
+                  ${b.joue ? `<span class="badge badge-played">Joué (${b.mise} €)</span>` : ''}
                 </div>
                 <div class="match">${b.match}</div>
                 <div class="pari">${b.pari}</div>
                 <div class="meta">
-                  ${b.date} ${b.heure ? '• ' + b.heure : ''} •
-                  <span class="status-${b.statut}">${b.statut.replace('_', ' ')}</span>
-                  ${b.joue ? ` • Gain potentiel : <strong>${gainPotentiel} €</strong>` : ''}
+                  <span>${b.date}${b.heure ? ' à ' + b.heure : ''}</span>
+                  <span class="status status-${b.statut}">${b.statut.replace('_', ' ')}</span>
+                  ${b.joue ? `<span>Gain potentiel : <strong>${gainPotentiel} €</strong></span>` : ''}
                 </div>
               </div>
               <div class="odds">
@@ -180,17 +717,18 @@
             <div class="controls">
               <div class="mise-box">
                 <button class="btn-play ${b.joue ? 'on' : ''}" onclick="toggleJoue('${b.id}', ${!b.joue})">
-                  ${b.joue ? '🎲 Joué' : '➕ Marquer joué'}
+                  ${b.joue ? 'Joué' : '+ Marquer joué'}
                 </button>
-                <label>Mise (€) :</label>
-                <input type="number" step="0.5" min="0" value="${b.mise}" onchange="changerMise('${b.id}', this.value)">
+                <label>Mise (€)
+                  <input type="number" step="0.5" min="0" inputmode="decimal" value="${b.mise}" onchange="changerMise('${b.id}', this.value)">
+                </label>
               </div>
 
-              <div class="action-btns">
-                <button class="btn-win ${b.statut === 'gagne' ? 'on' : ''}" onclick="setStatut('${b.id}', 'gagne')">✅ Gagné</button>
-                <button class="btn-lose ${b.statut === 'perdu' ? 'on' : ''}" onclick="setStatut('${b.id}', 'perdu')">❌ Perdu</button>
-                <button class="btn-void ${b.statut === 'annule' ? 'on' : ''}" onclick="setStatut('${b.id}', 'annule')">↩️ Annulé</button>
-                <button onclick="setStatut('${b.id}', 'en_attente')" title="Remettre en attente">⏳</button>
+              <div class="action-btns" role="group" aria-label="Résultat du pari">
+                <button class="btn-win ${b.statut === 'gagne' ? 'on' : ''}" onclick="setStatut('${b.id}', 'gagne')">✓ Gagné</button>
+                <button class="btn-lose ${b.statut === 'perdu' ? 'on' : ''}" onclick="setStatut('${b.id}', 'perdu')">✕ Perdu</button>
+                <button class="btn-void ${b.statut === 'annule' ? 'on' : ''}" onclick="setStatut('${b.id}', 'annule')">↩ Annulé</button>
+                <button class="btn-wait ${b.statut === 'en_attente' ? 'on' : ''}" onclick="setStatut('${b.id}', 'en_attente')" title="Remettre en attente">⏳ En attente</button>
               </div>
             </div>
           </div>
@@ -232,4 +770,5 @@
     init();
   </script>
 </body>
+
 </html>
