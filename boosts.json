@@ -1,0 +1,79 @@
+[
+  {
+    "id": "2026-12-15-al-ahli-al-ettifaq-al-ahli-gagne-par-au-moins-3-buts-d-ecart",
+    "date": "2026-12-15",
+    "type": "Cote Boostée",
+    "match": "Al Ahli - Al-Ettifaq",
+    "pari": "Al Ahli gagne par au moins 3 buts d'écart",
+    "cote_avant": 3.1,
+    "cote_boostee": 3.65,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-15-coupe-du-roi-chaque-equipe-marque-lors-des-matchs-suivants-ce-europa-malaga-et-zamora-cf-",
+    "date": "2026-12-15",
+    "type": "Cote Boostée",
+    "match": "Coupe du Roi",
+    "pari": "Chaque équipe marque lors des matchs suivants : CE Europa - Malaga et Zamora CF - Betis Séville (hors prol. et TAB)",
+    "cote_avant": 2.45,
+    "cote_boostee": 2.85,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-15-coupe-de-france-grenoble-et-angers-gagnent-chacun-par-au-moins-2-buts-d-ecart-respectivem",
+    "date": "2026-12-15",
+    "type": "Cote Boostée",
+    "match": "Coupe de France",
+    "pari": "Grenoble et Angers gagnent chacun par au moins 2 buts d'écart (respectivement contre Bordeaux et Anglet)",
+    "cote_avant": 3.27,
+    "cote_boostee": 4.0,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-15-real-saragosse-fc-barcelone-fc-barcelone-gagne-le-match-2-1-3-1-ou-4-1-hors-prol-et-tab",
+    "date": "2026-12-15",
+    "type": "Cote Boostée",
+    "match": "Real Saragosse - FC Barcelone",
+    "pari": "FC Barcelone gagne le match 2-1, 3-1 ou 4-1 (hors prol. et TAB)",
+    "cote_avant": 3.75,
+    "cote_boostee": 4.5,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-15-manchester-city-bradford-city-manchester-city-gagne-et-plus-de-5-5-buts-dans-le-match-hor",
+    "date": "2026-12-15",
+    "type": "Cote Boostée",
+    "match": "Manchester City - Bradford City",
+    "pari": "Manchester City gagne et plus de 5,5 buts dans le match (hors prol. et TAB)",
+    "cote_avant": 3.8,
+    "cote_boostee": 4.5,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-15-bologne-palerme-bologne-gagne-et-les-deux-equipes-marquent-hors-prol-et-tab",
+    "date": "2026-12-15",
+    "type": "Cote Boostée",
+    "match": "Bologne - Palerme",
+    "pari": "Bologne gagne et les deux équipes marquent (hors prol. et TAB)",
+    "cote_avant": 2.85,
+    "cote_boostee": 3.35,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-15-coupe-du-roi-chaque-equipe-marque-lors-des-matchs-suivants-antequera-cf-villarreal-et-fc-",
+    "date": "2026-12-15",
+    "type": "Cote Boostée",
+    "match": "Coupe du Roi",
+    "pari": "Chaque équipe marque lors des matchs suivants : Antequera CF - Villarreal et FC Cartagena - FC Séville (hors prol. et TAB)",
+    "cote_avant": 2.49,
+    "cote_boostee": 2.9,
+    "statut": "en_attente",
+    "resultat": null
+  }
+]

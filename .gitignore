@@ -1,0 +1,4 @@
+﻿.venv/
+debug_winamax/
+__pycache__/
+*.tmp
