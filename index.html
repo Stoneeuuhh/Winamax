@@ -247,12 +247,15 @@
     }
 
     .badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
       font-size: 0.78rem;
       font-weight: 700;
       line-height: 1;
       padding: 0.35rem 0.6rem;
       border-radius: 999px;
+      font-variant-numeric: tabular-nums;
     }
 
     .badge-std {
@@ -268,6 +271,13 @@
     .badge-played {
       background: var(--ink);
       color: var(--chalk);
+    }
+
+    .badge-parieurs {
+      background: #e6ebe3;
+      color: #2c4237;
+      border: 1px solid #cbd3c8;
+      font-weight: 600;
     }
 
     .match {
@@ -691,6 +701,7 @@
       document.getElementById('list').innerHTML = filtered.map(b => {
         const isSpec = b.type && (b.type.includes('Super') || b.type.includes('Grosse'));
         const gainPotentiel = ((Number(b.mise) || 0) * b.cote_boostee).toFixed(2);
+        const nbParieurs = b.parieurs != null ? Number(b.parieurs).toLocaleString('fr-FR') : null;
 
         return `
           <div class="card ${isSpec ? 'special' : ''} ${b.joue ? 'played' : ''} st-${b.statut}">
@@ -699,6 +710,7 @@
                 <div class="badges">
                   <span class="badge ${isSpec ? 'badge-special' : 'badge-std'}">${b.type || 'Cote Boostée'}</span>
                   ${b.joue ? `<span class="badge badge-played">Joué (${b.mise} €)</span>` : ''}
+                  ${nbParieurs !== null ? `<span class="badge badge-parieurs" title="Nombre de parieurs ayant misé">👥 ${nbParieurs} parieur${Number(b.parieurs) > 1 ? 's' : ''}</span>` : ''}
                 </div>
                 <div class="match">${b.match}</div>
                 <div class="pari">${b.pari}</div>
