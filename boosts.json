@@ -198,5 +198,70 @@
     "parieurs": null,
     "statut": "en_attente",
     "resultat": null
+  },
+  {
+    "id": "2026-12-16-paris-sg-mamelodi-sundowns-paris-sg-gagne-le-match-2-1-3-1-ou-4-1-hors-prol-et-tab",
+    "date": "2026-12-16",
+    "heure": "17h00",
+    "type": "Cote Boostée",
+    "match": "Paris SG - Mamelodi Sundowns",
+    "pari": "Paris SG gagne le match 2-1, 3-1 ou 4-1 (hors prol. et TAB)",
+    "cote_avant": 3.85,
+    "cote_boostee": 4.5,
+    "parieurs": 11,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-16-liiga-plus-de-4-5-buts-lors-de-chacun-des-matchs-suivants-jokerit-rauman-lukko-ifk-helsin",
+    "date": "2026-12-16",
+    "heure": "17h30",
+    "type": "Cote Boostée",
+    "match": "Liiga",
+    "pari": "Plus de 4,5 buts lors de chacun des matchs suivants : Jokerit - Rauman Lukko, IFK Helsinki - Pelicans et Vaasan Sport - JYP Jyväskylä (prol. et TAB inclus)",
+    "cote_avant": 2.42,
+    "cote_boostee": 2.8,
+    "parieurs": null,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-16-arosa-sc-atletico-madrid-atletico-madrid-gagne-et-les-deux-equipes-marquent-hors-prol-et-",
+    "date": "2026-12-16",
+    "heure": "21h00",
+    "type": "Cote Boostée",
+    "match": "Arosa SC - Atletico Madrid",
+    "pari": "Atletico Madrid gagne et les deux équipes marquent (hors prol. et TAB)",
+    "cote_avant": 2.6,
+    "cote_boostee": 2.75,
+    "parieurs": null,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-16-liverpool-bournemouth-liverpool-gagne-et-les-deux-equipes-marquent-hors-prol-et-tab",
+    "date": "2026-12-16",
+    "heure": "21h00",
+    "type": "Cote Boostée",
+    "match": "Liverpool - Bournemouth",
+    "pari": "Liverpool gagne et les deux équipes marquent (hors prol. et TAB)",
+    "cote_avant": 2.85,
+    "cote_boostee": 3.25,
+    "parieurs": null,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-16-naples-fiorentina-plus-de-4-5-buts-lors-du-match-hors-prol-et-tab",
+    "date": "2026-12-16",
+    "heure": "21h00",
+    "type": "Cote Boostée",
+    "match": "Naples - Fiorentina",
+    "pari": "Plus de 4,5 buts lors du match (hors prol. et TAB)",
+    "cote_avant": 3.5,
+    "cote_boostee": 4.15,
+    "parieurs": null,
+    "statut": "en_attente",
+    "resultat": null
   }
 ]
