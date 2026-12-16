@@ -9,7 +9,7 @@
     "cote_avant": 3.1,
     "cote_boostee": 3.65,
     "parieurs": 21,
-    "statut": "en_attente",
+    "statut": "a_verifier",
     "resultat": null
   },
   {
@@ -21,7 +21,7 @@
     "pari": "Chaque équipe marque lors des matchs suivants : CE Europa - Malaga et Zamora CF - Betis Séville (hors prol. et TAB)",
     "cote_avant": 2.45,
     "cote_boostee": 2.85,
-    "statut": "en_attente",
+    "statut": "a_verifier",
     "resultat": null
   },
   {
@@ -33,7 +33,7 @@
     "pari": "Grenoble et Angers gagnent chacun par au moins 2 buts d'écart (respectivement contre Bordeaux et Anglet)",
     "cote_avant": 3.27,
     "cote_boostee": 4.0,
-    "statut": "en_attente",
+    "statut": "a_verifier",
     "resultat": null
   },
   {
@@ -45,7 +45,7 @@
     "pari": "FC Barcelone gagne le match 2-1, 3-1 ou 4-1 (hors prol. et TAB)",
     "cote_avant": 3.75,
     "cote_boostee": 4.5,
-    "statut": "en_attente",
+    "statut": "a_verifier",
     "resultat": null
   },
   {
@@ -57,7 +57,7 @@
     "pari": "Manchester City gagne et plus de 5,5 buts dans le match (hors prol. et TAB)",
     "cote_avant": 3.8,
     "cote_boostee": 4.5,
-    "statut": "en_attente",
+    "statut": "a_verifier",
     "resultat": null,
     "parieurs": 12
   },
@@ -70,7 +70,7 @@
     "pari": "Bologne gagne et les deux équipes marquent (hors prol. et TAB)",
     "cote_avant": 2.85,
     "cote_boostee": 3.35,
-    "statut": "en_attente",
+    "statut": "a_verifier",
     "resultat": null
   },
   {
@@ -82,20 +82,7 @@
     "pari": "Chaque équipe marque lors des matchs suivants : Antequera CF - Villarreal et FC Cartagena - FC Séville (hors prol. et TAB)",
     "cote_avant": 2.49,
     "cote_boostee": 2.9,
-    "statut": "en_attente",
-    "resultat": null
-  },
-  {
-    "id": "2026-12-16-coupe-du-roi-plus-de-2-5-buts-dans-chacun-des-3-matchs-a-19h00-hors-prol-et-tab",
-    "date": "2026-12-16",
-    "heure": "Demain à 19h00",
-    "type": "Cote Boostée",
-    "match": "Coupe du Roi",
-    "pari": "Plus de 2,5 buts dans chacun des 3 matchs à 19h00 (hors prol. et TAB)",
-    "cote_avant": 3.37,
-    "cote_boostee": 4.0,
-    "parieurs": null,
-    "statut": "en_attente",
+    "statut": "a_verifier",
     "resultat": null
   },
   {
@@ -108,8 +95,12 @@
     "cote_avant": 2.59,
     "cote_boostee": 2.8,
     "parieurs": 25,
-    "statut": "en_attente",
+    "statut": "a_verifier",
     "resultat": null
+  },
+  {
+    "balise_arret": "2026-12-16T16:12:00+01:00",
+    "note": "Arrêt du traitement : les éléments suivants n'ont pas encore eu lieu."
   },
   {
     "id": "2026-12-16-al-feiha-al-nassr-cristiano-ronaldo-et-joao-felix-marquent-chacun-au-moins-un-but",
@@ -146,6 +137,19 @@
     "pari": "Plus de 4,5 buts lors de chacun des matchs suivants : Jokerit - Rauman Lukko, IFK Helsinki - Pelicans et Vaasan Sport - JYP Jyväskylä (prol. et TAB inclus)",
     "cote_avant": 2.42,
     "cote_boostee": 2.8,
+    "parieurs": null,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-16-coupe-du-roi-plus-de-2-5-buts-dans-chacun-des-3-matchs-a-19h00-hors-prol-et-tab",
+    "date": "2026-12-16",
+    "heure": "Demain à 19h00",
+    "type": "Cote Boostée",
+    "match": "Coupe du Roi",
+    "pari": "Plus de 2,5 buts dans chacun des 3 matchs à 19h00 (hors prol. et TAB)",
+    "cote_avant": 3.37,
+    "cote_boostee": 4.0,
     "parieurs": null,
     "statut": "en_attente",
     "resultat": null
