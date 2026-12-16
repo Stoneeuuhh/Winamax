@@ -7,7 +7,7 @@ import re
 import sys
 import unicodedata
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 FICHIER = Path(__file__).with_name("boosts.json")
@@ -79,9 +79,18 @@ def parser_horaire_match(horaire_str: str) -> tuple[str, str, int | None]:
             dt = maintenant + timedelta(minutes=val1, seconds=val2)
             return dt.date().isoformat(), dt.strftime("%Hh%M"), int(dt.timestamp())
         dt = maintenant.replace(hour=val1, minute=val2, second=0, microsecond=0)
-        if dt < maintenant - timedelta(minutes=15):
+        # Un match commencé depuis moins de 3h reste daté d'aujourd'hui
+        if dt < maintenant - timedelta(hours=3):
             dt += timedelta(days=1)
         return dt.date().isoformat(), f"{val1:02d}h{val2:02d}", int(dt.timestamp())
+
+    m_jour = re.match(r"^(lun|mar|mer|jeu|ven|sam|dim)[a-z]*\.?\s+(\d{1,2}):(\d{2})$", h_clean, re.I)
+    if m_jour:
+        cible = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].index(m_jour.group(1).lower())
+        hh, mm = int(m_jour.group(2)), int(m_jour.group(3))
+        dt = maintenant + timedelta(days=(cible - maintenant.weekday()) % 7)
+        dt = dt.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        return dt.date().isoformat(), f"{hh:02d}h{mm:02d}", int(dt.timestamp())
 
     return maintenant.date().isoformat(), h_clean, None
 
@@ -165,11 +174,16 @@ def inserer_ou_maj_boost(boosts: list[dict], item: dict) -> tuple[bool, bool, st
     boost_id = f"{jour}-{slugifier(item['match'])}-{slugifier(item['pari'])}"[:100]
 
     for b in boosts:
-        if b["id"] == boost_id:
+        meme_cote = (
+            slugifier(b["match"]) == slugifier(item["match"])
+            and slugifier(b["pari"]) == slugifier(item["pari"])
+            and abs((date.fromisoformat(b["date"]) - date.fromisoformat(jour)).days) <= 6
+        )
+        if meme_cote:
             if item.get("parieurs") is not None and b.get("parieurs") != item["parieurs"]:
                 b["parieurs"] = item["parieurs"]
-                return False, True, boost_id
-            return False, False, boost_id
+                return False, True, b["id"]
+            return False, False, b["id"]
 
     boosts.append(
         {
@@ -260,9 +274,14 @@ def extraire_cartes_js(page) -> list[dict]:
     regex_compteur = re.compile(r"^\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?\s*k?(?:\s*parieurs?)?$", re.I)
 
     extraits = []
-    for c in cartes_brutes:
+    deja_vues: list[set[str]] = []
+    # Les blocs les plus petits d'abord, pour ignorer les parents d'une carte déjà lue
+    for c in sorted(cartes_brutes, key=lambda c: len(c["lines"])):
         lignes = c["lines"]
         meta = c["meta"]
+
+        if any(vue <= set(lignes) for vue in deja_vues):
+            continue
 
         cotes = [float(x.replace(",", ".")) for x in lignes if regex_cote.match(x)]
         horaires = [x for x in lignes if regex_horaire.match(x)]
@@ -285,6 +304,10 @@ def extraire_cartes_js(page) -> list[dict]:
             continue
 
         tout_texte = f"{' '.join(lignes).lower()} {meta}"
+        # Une vraie cote boostée est signalée comme telle et dépasse l'ancienne
+        if "boost" not in tout_texte or cotes[1] <= cotes[0]:
+            continue
+
         if "super" in tout_texte:
             type_boost = "Super Cote Boostée"
         elif "grosse" in tout_texte:
@@ -292,6 +315,7 @@ def extraire_cartes_js(page) -> list[dict]:
         else:
             type_boost = "Cote Boostée"
 
+        deja_vues.append(set(lignes))
         jour, heure_fmt, ts = parser_horaire_match(horaires[0])
         extraits.append(
             {
