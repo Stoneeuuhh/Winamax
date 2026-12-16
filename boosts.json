@@ -133,5 +133,70 @@
     "parieurs": null,
     "statut": "en_attente",
     "resultat": null
+  },
+  {
+    "id": "2026-12-16-j-league-chaque-equipe-marque-lors-des-matchs-suivants-gamba-osaka-kashiwa-reysol-et-kash",
+    "date": "2026-12-16",
+    "heure": "11h00",
+    "type": "Cote Boostée",
+    "match": "J-League",
+    "pari": "Chaque équipe marque lors des matchs suivants : Gamba Osaka - Kashiwa Reysol et Kashima Antlers - Machida Zelvia",
+    "cote_avant": 2.59,
+    "cote_boostee": 2.8,
+    "parieurs": 25,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-16-al-feiha-al-nassr-cristiano-ronaldo-et-joao-felix-marquent-chacun-au-moins-un-but",
+    "date": "2026-12-16",
+    "heure": "17h00",
+    "type": "Cote Boostée",
+    "match": "Al Feiha - Al Nassr",
+    "pari": "Cristiano Ronaldo et Joao Felix marquent chacun au moins un but",
+    "cote_avant": 3.15,
+    "cote_boostee": 3.6,
+    "parieurs": null,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-16-paris-sg-mamelodi-sundowns-paris-sg-gagne-le-match-2-1-3-1-ou-4-1",
+    "date": "2026-12-16",
+    "heure": "17h00",
+    "type": "Cote Boostée",
+    "match": "Paris SG - Mamelodi Sundowns",
+    "pari": "Paris SG gagne le match 2-1, 3-1 ou 4-1",
+    "cote_avant": 3.85,
+    "cote_boostee": 4.5,
+    "parieurs": null,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-16-liverpool-bournemouth-liverpool-gagne-et-les-deux-equipes-marquent",
+    "date": "2026-12-16",
+    "heure": "21h00",
+    "type": "Cote Boostée",
+    "match": "Liverpool - Bournemouth",
+    "pari": "Liverpool gagne et les deux équipes marquent",
+    "cote_avant": 2.95,
+    "cote_boostee": 3.3,
+    "parieurs": null,
+    "statut": "en_attente",
+    "resultat": null
+  },
+  {
+    "id": "2026-12-16-naples-fiorentina-plus-de-4-5-buts-lors-du-match",
+    "date": "2026-12-16",
+    "heure": "21h00",
+    "type": "Cote Boostée",
+    "match": "Naples - Fiorentina",
+    "pari": "Plus de 4,5 buts lors du match",
+    "cote_avant": 3.6,
+    "cote_boostee": 4.2,
+    "parieurs": null,
+    "statut": "en_attente",
+    "resultat": null
   }
 ]
