@@ -21,7 +21,7 @@
     "pari": "Chaque équipe marque lors des matchs suivants : CE Europa - Malaga et Zamora CF - Betis Séville (hors prol. et TAB)",
     "cote_avant": 2.45,
     "cote_boostee": 2.85,
-    "statut": "a_verifier",
+    "statut": "perdu",
     "resultat": null
   },
   {
@@ -45,7 +45,7 @@
     "pari": "FC Barcelone gagne le match 2-1, 3-1 ou 4-1 (hors prol. et TAB)",
     "cote_avant": 3.75,
     "cote_boostee": 4.5,
-    "statut": "a_verifier",
+    "statut": "perdu",
     "resultat": null
   },
   {
@@ -57,7 +57,7 @@
     "pari": "Manchester City gagne et plus de 5,5 buts dans le match (hors prol. et TAB)",
     "cote_avant": 3.8,
     "cote_boostee": 4.5,
-    "statut": "a_verifier",
+    "statut": "perdu",
     "resultat": null,
     "parieurs": 12
   },
@@ -70,7 +70,7 @@
     "pari": "Bologne gagne et les deux équipes marquent (hors prol. et TAB)",
     "cote_avant": 2.85,
     "cote_boostee": 3.35,
-    "statut": "a_verifier",
+    "statut": "perdu",
     "resultat": null
   },
   {
@@ -82,7 +82,7 @@
     "pari": "Chaque équipe marque lors des matchs suivants : Antequera CF - Villarreal et FC Cartagena - FC Séville (hors prol. et TAB)",
     "cote_avant": 2.49,
     "cote_boostee": 2.9,
-    "statut": "a_verifier",
+    "statut": "gagne",
     "resultat": null
   },
   {
@@ -125,7 +125,7 @@
     "cote_avant": 3.85,
     "cote_boostee": 4.5,
     "parieurs": 11,
-    "statut": "en_attente",
+    "statut": "perdu",
     "resultat": null
   },
   {
@@ -143,8 +143,8 @@
   },
   {
     "id": "2026-12-16-coupe-du-roi-plus-de-2-5-buts-dans-chacun-des-3-matchs-a-19h00-hors-prol-et-tab",
-    "date": "2026-12-16",
-    "heure": "Demain à 19h00",
+    "date": "2026-12-17",
+    "heure": "19h00",
     "type": "Cote Boostée",
     "match": "Coupe du Roi",
     "pari": "Plus de 2,5 buts dans chacun des 3 matchs à 19h00 (hors prol. et TAB)",
@@ -164,7 +164,7 @@
     "cote_avant": 2.6,
     "cote_boostee": 2.75,
     "parieurs": null,
-    "statut": "en_attente",
+    "statut": "perdu",
     "resultat": null
   },
   {
@@ -177,7 +177,7 @@
     "cote_avant": 2.85,
     "cote_boostee": 3.25,
     "parieurs": null,
-    "statut": "en_attente",
+    "statut": "gagne",
     "resultat": null
   },
   {
@@ -190,7 +190,7 @@
     "cote_avant": 3.5,
     "cote_boostee": 4.15,
     "parieurs": null,
-    "statut": "en_attente",
+    "statut": "perdu",
     "resultat": null
   }
 ]

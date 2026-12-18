@@ -77,33 +77,6 @@
       outline-color: var(--navy);
     }
 
-    .band {
-      margin: 1.4rem -6vw 0;
-      transform: rotate(-2.2deg);
-      background: var(--navy);
-      border-block: 3px solid #fff;
-      overflow: hidden;
-      white-space: nowrap;
-      font-family: var(--font-display);
-      font-size: 1.15rem;
-      padding: .4rem 0;
-    }
-
-    .band-track {
-      display: inline-flex;
-      animation: slide 32s linear infinite;
-    }
-
-    .band span {
-      padding-right: 1.6rem;
-    }
-
-    @keyframes slide {
-      to {
-        transform: translateX(-50%);
-      }
-    }
-
     .deco {
       position: absolute;
       z-index: 0;
@@ -939,24 +912,17 @@
       }
     }
 
+    .indice {
+      margin-bottom: 1.8rem;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .band-track {
-        animation: none;
-      }
     }
   </style>
 </head>
 
 <body>
   <div class="page">
-    <div class="band" aria-hidden="true">
-      <div class="band-track">
-        <span>Cotes boostées ★ Super cotes ★ Grosses cotes ★ Winamax ★ Cotes boostées ★ Super cotes ★ Grosses cotes ★
-          Winamax ★</span>
-        <span>Cotes boostées ★ Super cotes ★ Grosses cotes ★ Winamax ★ Cotes boostées ★ Super cotes ★ Grosses cotes ★
-          Winamax ★</span>
-      </div>
-    </div>
     <div class="deco s1" aria-hidden="true"><i></i></div>
     <div class="deco s2" aria-hidden="true"><i></i></div>
     <div class="deco s3" aria-hidden="true"><i></i></div>
@@ -975,6 +941,7 @@
         </header>
 
         <div class="stats" id="stats"></div>
+        <div id="indice"></div>
 
         <div class="filters" id="filters">
           <button class="active" data-filter="a_venir" aria-pressed="true">À venir <span class="f-cnt" id="cnt-a_venir"></span></button>
@@ -994,7 +961,7 @@
 
   <script>
     const STORAGE_KEY = 'winamax_boosts_overrides_v1';
-    const LABELS = { gagne: 'Gagné', perdu: 'Perdu', annule: 'Annulé', en_attente: 'En attente' };
+    const LABELS = { gagne: 'Gagné', perdu: 'Perdu', annule: 'Annulé', en_attente: 'En attente', a_verifier: 'À vérifier' };
     let baseBoosts = [];
     let currentFilter = 'a_venir';
 
@@ -1053,19 +1020,50 @@
       }));
     }
 
+    const toNum = v => parseFloat(String(v ?? '').replace(',', '.'));
+
     async function init() {
       try {
         const res = await fetch('boosts.json?t=' + Date.now());
-        baseBoosts = (await res.json()).reverse();
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        baseBoosts = (await res.json()).filter(b => b.id && b.cote_boostee != null).map(b => ({
+          ...b,
+          statut: b.statut || 'en_attente',
+          cote_boostee: toNum(b.cote_boostee),
+          cote_avant: toNum(b.cote_avant) || null
+        })).reverse();
         renderAll();
-      } catch {
-        document.getElementById('count').textContent = 'boosts.json introuvable';
+      } catch (e) {
+        console.error(e);
+        document.getElementById('count').textContent = 'Erreur : ' + e.message;
       }
+    }
+    function renderIndice(boosts) {
+      const el = document.getElementById('indice');
+      const res = boosts.filter(b => isResolved(b) && b.cote_boostee > 0);
+      if (!res.length) {
+        el.innerHTML = '';
+        return;
+      }
+      const gagnes = res.filter(b => b.statut === 'gagne').length;
+      const reel = Math.round(gagnes / res.length * 100);
+      const attendu = Math.round(res.reduce((a, b) => a + 100 / b.cote_boostee, 0) / res.length);
+      const ecart = reel - attendu;
+      el.innerHTML = `
+        <section class="panel all indice">
+          <h2>Indice de réussite : ${reel}%</h2>
+          <div class="panel-body">
+            <div class="bar"><i class="d-gagne" style="width:${reel}%"></i><i class="d-perdu" style="width:${100 - reel}%"></i></div>
+            <p class="sub">${gagnes} gagnées sur ${res.length} cotes terminées</p>
+            <p>Attendu d'après les cotes : ${attendu}% (écart : ${ecart > 0 ? '+' : ''}${ecart} points)</p>
+          </div>
+        </section>`;
     }
 
     function renderAll() {
       const boosts = getMergedBoosts();
       updateFilterCounts(boosts);
+      renderIndice(boosts);
       renderStats(boosts);
       renderSides(boosts);
       renderList(boosts);
@@ -1127,7 +1125,11 @@
       const suivis = boosts.filter(b => b.parieurs != null);
       const topSuivi = suivis.reduce((m, b) => (!m || Number(b.parieurs) > Number(m.parieurs) ? b : m), null);
       const resolus = boosts.filter(isResolved);
-      const theorique = resolus.reduce((a, b) => b.statut === 'gagne' ? a + 5 * (b.cote_boostee - 1) : a - 5, 0);
+      const MISE_THEO = 10;
+      const aVerifier = boosts.filter(b => b.statut === 'a_verifier').length;
+      const gainsTheo = resolus.filter(b => b.statut === 'gagne').reduce((a, b) => a + MISE_THEO * (b.cote_boostee - 1), 0);
+      const pertesTheo = resolus.filter(b => b.statut === 'perdu').length * MISE_THEO;
+      const theorique = gainsTheo - pertesTheo;
 
       const parType = {};
       boosts.forEach(b => {
@@ -1181,7 +1183,7 @@
           <div class="panel-body">
             <div class="rec"><div class="big">${top.cote_boostee.toFixed(2)}</div><small>Plus grosse cote : ${esc(top.match)}</small></div>
             ${topSuivi ? `<div class="rec"><div class="big">${Number(topSuivi.parieurs).toLocaleString('fr-FR')}</div><small>Plus suivie, en parieurs : ${esc(topSuivi.match)}</small></div>` : ''}
-            <div class="rec"><div class="big ${theorique >= 0 ? 'pos' : 'neg'}">${signed(theorique)}</div><small>Bilan si tout était joué à 5 € (${resolus.length} cotes)</small></div>
+            <div class="rec"><div class="big ${theorique >= 0 ? 'pos' : 'neg'}">${signed(theorique)}</div><small>Bilan si tout était joué à ${MISE_THEO} € (${resolus.length} cotes · ${aVerifier} à vérifier)</small><small>Gains : <strong class="pos">${signed(gainsTheo)}</strong> · Pertes : <strong class="neg">${signed(-pertesTheo)}</strong></small></div>
           </div>
         </section>`;
     }
