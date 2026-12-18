@@ -9,8 +9,8 @@
     "cote_avant": 3.1,
     "cote_boostee": 3.65,
     "parieurs": 21,
-    "statut": "a_verifier",
-    "resultat": null
+    "statut": "perdu",
+    "resultat": "3-1 (2 buts d'écart)"
   },
   {
     "id": "2026-12-15-coupe-du-roi-chaque-equipe-marque-lors-des-matchs-suivants-ce-europa-malaga-et-zamora-cf-",
@@ -33,8 +33,8 @@
     "pari": "Grenoble et Angers gagnent chacun par au moins 2 buts d'écart (respectivement contre Bordeaux et Anglet)",
     "cote_avant": 3.27,
     "cote_boostee": 4.0,
-    "statut": "a_verifier",
-    "resultat": null
+    "statut": "perdu",
+    "resultat": "Grenoble 1-2 Bordeaux (TAB, 1-1 tr.), Anglet 2-5 Angers"
   },
   {
     "id": "2026-12-15-real-saragosse-fc-barcelone-fc-barcelone-gagne-le-match-2-1-3-1-ou-4-1-hors-prol-et-tab",
@@ -95,8 +95,8 @@
     "cote_avant": 2.59,
     "cote_boostee": 2.8,
     "parieurs": 25,
-    "statut": "a_verifier",
-    "resultat": null
+    "statut": "perdu",
+    "resultat": "Gamba Osaka 0-0 Kashiwa Reysol"
   },
   {
     "balise_arret": "2026-12-16T16:12:00+01:00",
@@ -112,8 +112,8 @@
     "cote_avant": 3.15,
     "cote_boostee": 3.6,
     "parieurs": null,
-    "statut": "en_attente",
-    "resultat": null
+    "statut": "perdu",
+    "resultat": "2-4 (Ronaldo x2, aucun but de João Félix)"
   },
   {
     "id": "2026-12-16-paris-sg-mamelodi-sundowns-paris-sg-gagne-le-match-2-1-3-1-ou-4-1-hors-prol-et-tab",
@@ -138,8 +138,8 @@
     "cote_avant": 2.42,
     "cote_boostee": 2.8,
     "parieurs": null,
-    "statut": "en_attente",
-    "resultat": null
+    "statut": "perdu",
+    "resultat": "Jokerit 1-3 Lukko, IFK Helsinki 3-4 Pelicans, Sport 2-1 JYP"
   },
   {
     "id": "2026-12-16-coupe-du-roi-plus-de-2-5-buts-dans-chacun-des-3-matchs-a-19h00-hors-prol-et-tab",
@@ -151,8 +151,8 @@
     "cote_avant": 3.37,
     "cote_boostee": 4.0,
     "parieurs": null,
-    "statut": "en_attente",
-    "resultat": null
+    "statut": "perdu",
+    "resultat": "17/12 à 19h00 : Cadix 2-4 Sporting Gijón, Andorre 1-1 Tenerife (hors prol.)"
   },
   {
     "id": "2026-12-16-arosa-sc-atletico-madrid-atletico-madrid-gagne-et-les-deux-equipes-marquent-hors-prol-et-",
